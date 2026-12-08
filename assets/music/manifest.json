@@ -1,0 +1,210 @@
+{
+ "sampleRate": 22050,
+ "format": "ogg/vorbis mono",
+ "quality": 0.4,
+ "files": [
+  {
+   "file": "battle_w1.ogg",
+   "loop": 835579,
+   "frames": 857629,
+   "bytes": 193753,
+   "snr": 27.5
+  },
+  {
+   "file": "battle_w2.ogg",
+   "loop": 803441,
+   "frames": 825491,
+   "bytes": 204250,
+   "snr": 27.5
+  },
+  {
+   "file": "battle_w3.ogg",
+   "loop": 773684,
+   "frames": 795734,
+   "bytes": 201303,
+   "snr": 25.2
+  },
+  {
+   "file": "battle_w4.ogg",
+   "loop": 811242,
+   "frames": 833292,
+   "bytes": 202403,
+   "snr": 26.1
+  },
+  {
+   "file": "battle_w5.ogg",
+   "loop": 759617,
+   "frames": 781667,
+   "bytes": 201345,
+   "snr": 25.6
+  },
+  {
+   "file": "boss_w1.ogg",
+   "loop": 766957,
+   "frames": 789007,
+   "bytes": 185168,
+   "snr": 27.7
+  },
+  {
+   "file": "boss_w2.ogg",
+   "loop": 737458,
+   "frames": 759508,
+   "bytes": 191639,
+   "snr": 26.9
+  },
+  {
+   "file": "boss_w3.ogg",
+   "loop": 710145,
+   "frames": 732195,
+   "bytes": 193123,
+   "snr": 25.9
+  },
+  {
+   "file": "boss_w4.ogg",
+   "loop": 744618,
+   "frames": 766668,
+   "bytes": 197599,
+   "snr": 25.9
+  },
+  {
+   "file": "boss_w5.ogg",
+   "loop": 697233,
+   "frames": 719283,
+   "bytes": 189511,
+   "snr": 24.9
+  },
+  {
+   "file": "chest.ogg",
+   "loop": 0,
+   "frames": 48510,
+   "bytes": 12808,
+   "snr": 30.5
+  },
+  {
+   "file": "field_w1.ogg",
+   "loop": 784000,
+   "frames": 806050,
+   "bytes": 173567,
+   "snr": 30.2
+  },
+  {
+   "file": "field_w2.ogg",
+   "loop": 753846,
+   "frames": 775896,
+   "bytes": 185764,
+   "snr": 29.9
+  },
+  {
+   "file": "field_w3.ogg",
+   "loop": 725926,
+   "frames": 747976,
+   "bytes": 178966,
+   "snr": 27.4
+  },
+  {
+   "file": "field_w4.ogg",
+   "loop": 761165,
+   "frames": 783215,
+   "bytes": 180837,
+   "snr": 29.2
+  },
+  {
+   "file": "field_w5.ogg",
+   "loop": 712727,
+   "frames": 734777,
+   "bytes": 181859,
+   "snr": 27.8
+  },
+  {
+   "file": "final_w1.ogg",
+   "loop": 1008000,
+   "frames": 1030050,
+   "bytes": 266381,
+   "snr": 23.7
+  },
+  {
+   "file": "final_w2.ogg",
+   "loop": 969231,
+   "frames": 991281,
+   "bytes": 275984,
+   "snr": 24.5
+  },
+  {
+   "file": "final_w3.ogg",
+   "loop": 933333,
+   "frames": 955383,
+   "bytes": 275994,
+   "snr": 23.1
+  },
+  {
+   "file": "final_w4.ogg",
+   "loop": 978641,
+   "frames": 1000691,
+   "bytes": 282376,
+   "snr": 22.8
+  },
+  {
+   "file": "final_w5.ogg",
+   "loop": 916364,
+   "frames": 938414,
+   "bytes": 272844,
+   "snr": 22.3
+  },
+  {
+   "file": "levelup.ogg",
+   "loop": 0,
+   "frames": 55125,
+   "bytes": 14470,
+   "snr": 30.6
+  },
+  {
+   "file": "lose.ogg",
+   "loop": 0,
+   "frames": 61740,
+   "bytes": 16666,
+   "snr": 30.2
+  },
+  {
+   "file": "overworld_w1.ogg",
+   "loop": 920348,
+   "frames": 942398,
+   "bytes": 200319,
+   "snr": 31.0
+  },
+  {
+   "file": "overworld_w2.ogg",
+   "loop": 884950,
+   "frames": 907000,
+   "bytes": 215392,
+   "snr": 30.2
+  },
+  {
+   "file": "overworld_w3.ogg",
+   "loop": 852174,
+   "frames": 874224,
+   "bytes": 205836,
+   "snr": 28.7
+  },
+  {
+   "file": "overworld_w4.ogg",
+   "loop": 893542,
+   "frames": 915592,
+   "bytes": 206771,
+   "snr": 29.5
+  },
+  {
+   "file": "overworld_w5.ogg",
+   "loop": 836680,
+   "frames": 858730,
+   "bytes": 213340,
+   "snr": 28.3
+  },
+  {
+   "file": "win.ogg",
+   "loop": 0,
+   "frames": 57330,
+   "bytes": 14774,
+   "snr": 30.0
+  }
+ ]
+}

@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>render-test</title>
+<style>
+  body { margin: 0; background: #2b2640; color: #fff; font: 14px "Segoe UI", sans-serif; }
+  #wrap { position: relative; width: 960px; height: 600px; margin: 8px auto; }
+  #wrap canvas { display: block; }
+  #grid { display: grid; grid-template-columns: repeat(2, 480px); gap: 4px; justify-content: center; margin-top: 4px; }
+  #grid canvas { width: 480px; height: 300px; }
+  #grid .cell { position: relative; }
+  #grid .cell b { position: absolute; left: 6px; top: 4px; background: #000a; padding: 1px 6px; border-radius: 4px; z-index: 2; }
+  #icons { padding: 8px 16px; }
+  #icons .row { display: flex; gap: 6px; margin: 4px 0; align-items: center; }
+  #icons .row span { width: 70px; }
+  #icons canvas { width: 80px; height: 80px; background: #fffaf0; border-radius: 8px; }
+  #hud { position: fixed; left: 6px; bottom: 4px; font-size: 14px; }
+</style>
+</head>
+<body>
+<div id="hud"></div>
+<div id="wrap"></div>
+<div id="grid"></div>
+<div id="icons"></div>
+<script src="js/perftier.js"></script>
+<script src="js/render-worker.js"></script>
+<script src="js/overworld.js"></script>
+<script src="js/intro.js"></script>
+<script src="js/cast/part-0.js"></script>
+<script src="js/cast/part-a.js"></script>
+<script src="js/cast/part-b.js"></script>
+<script src="js/cast/part-c.js"></script>
+<script src="js/cast/part-d.js"></script>
+<script>
+const Q = new URLSearchParams(location.search);
+/* Built exactly like game.js (SPEC 0d): array of part-function sources, prepended to the worker Blob as a global const. */
+const CAST_PART_SRC = [CAST_PART_0, CAST_PART_A, CAST_PART_B, CAST_PART_C, CAST_PART_D].map(f => f.toString());
+const WORKER_SRC = 'const PerfTier=(' + PERF_TIER_MAKE.toString() + ')();\nconst CAST_PART_SRC=' + JSON.stringify(CAST_PART_SRC) + ';\n(' + RENDER_WORKER_MAIN.toString() + ')()';
+const VIEW = Q.get('view') || 'map-meadow';
+const hud = document.getElementById('hud');
+console.log('RT start ' + VIEW);
+if (Q.get('bitmap') === '1') setInterval(() => console.log('BMPFRAMES shown=' + (window._shown || 0)), 1000);
+// headless screenshots are taken right after `load`; ?hold=1 adds a never-finishing image so the shot is taken at --timeout instead (workers have finished by then) ?hold=file://10.255.254.N/x.png (any fresh unreachable SMB host) is a hold that is not cached by Windows.
+if (Q.get('hold')) { const im = new Image(); im.src = Q.get('hold') === 'smb' ? 'file://10.255.255.1/share/hold.png' : /^(http|file)/.test(Q.get('hold')) ? Q.get('hold') : 'http://10.255.255.1/hold.png'; document.body.appendChild(im); }
+setInterval(() => { hud.style.opacity = hud.style.opacity === '0.99' ? '1' : '0.99'; }, 100); // keeps headless producing frames so the screenshot is the latest canvas content
+
+/* ---------- helpers ---------- */
+function rng(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const BITMAP = Q.get('bitmap') === '1'; // ?bitmap=1: the worker draws on its own OffscreenCanvas and posts ImageBitmaps (APK mode); add &present=2d to use drawImage instead of bitmaprenderer
+function shower(canvas) { // returns f(bitmap) that puts a worker frame on the visible canvas
+  const ctx = Q.get('present') === '2d' ? canvas.getContext('2d', { alpha: false }) : canvas.getContext('bitmaprenderer', { alpha: false });
+  return bmp => { window._shown = (window._shown || 0) + 1; if (ctx.transferFromImageBitmap) ctx.transferFromImageBitmap(bmp); else { canvas.width = bmp.width; canvas.height = bmp.height; ctx.drawImage(bmp, 0, 0); bmp.close(); } };
+}
+function startWorker(canvas, cssW, cssH, tag) {
+  const mode = BITMAP ? 'bitmap' : 'transfer';
+  const show = BITMAP ? shower(canvas) : null;
+  const logStats = e => {
+    if (e.type === 'error') { hud.textContent = 'ERR ' + e.msg.slice(0, 300); console.log('WORKERERR ' + e.msg); }
+    if (e.type === 'fatal') { hud.textContent = 'FATAL ' + e.msg.slice(0, 300); console.log('WORKERFATAL ' + e.msg); }
+    if (e.type === 'log') console.log('WORKERLOG ' + e.text);
+    if (e.type === 'cachestat') { const s = 'CACHE bytes=' + e.bytes + ' sprites=' + e.sprites + ' spriteBytes=' + e.spriteBytes + ' MB=' + (e.bytes / 1048576).toFixed(1) + (e.owMs !== undefined ? ' owLayers=' + e.ow + ' owBuildMs=' + e.owMs : '') + (tag ? ' ' + tag : ''); console.log(s); hud.textContent = s; }
+    if (e.type === 'stats') {
+      const s = 'DRAWMS avg=' + e.avgMs.toFixed(2) + (e.medMs !== undefined ? ' med=' + e.medMs.toFixed(2) + ' p90=' + (e.p90Ms || 0).toFixed(2) : '') + ' fps=' + e.fps.toFixed(1) + ' raf=' + e.raf + ' mode=' + mode + (Q.get('main') ? ' main' : '') + (tag ? ' ' + tag : '') + ' ' + VIEW;
+      console.log(s); hud.textContent = s; (window._log = window._log || []).push(s); if (window._log.length > 4) window._log.shift();
+    }
+  };
+  if (Q.get('main')) { // debug hook: run the worker program on the main thread (host mode) so console errors are visible
+    const host = { post: m => setTimeout(() => { if (m.type === 'frame') { show(m.bitmap); fake.postMessage({ type: 'ack' }); } else logStats(m); }, 0), handler: null };
+    RENDER_WORKER_MAIN(host);
+    const fake = { postMessage: (m, tr) => setTimeout(() => host.handler({ data: m }), 0) };
+    let off = null;
+    if (!BITMAP) off = canvas.transferControlToOffscreen();
+    fake.postMessage({ type: 'init', mode, canvas: off, cssW, cssH, dpr: window.devicePixelRatio || 1, lowMem: Q.get('lowmem') === '1', async: Q.get('async') === '1' }, off ? [off] : []);
+    return fake;
+  }
+  const w = new Worker(URL.createObjectURL(new Blob([WORKER_SRC], { type: 'text/javascript' })));
+  w.onerror = e => console.log('WORKERERR', tag || '', e.message, e.lineno);
+  w.onmessage = e => {
+    if (e.data.type === 'frame') { show(e.data.bitmap); w.postMessage({ type: 'ack' }); return; }
+    if (Q.get('msgs')) console.log('MSG ' + e.data.type);
+    logStats(e.data);
+  };
+  const off = BITMAP ? null : canvas.transferControlToOffscreen();
+  w.postMessage({ type: 'init', mode, canvas: off, cssW, cssH, dpr: window.devicePixelRatio || 1, statsMs: +(Q.get('statsMs') || 2000), lowMem: Q.get('lowmem') === '1', async: Q.get('async') === '1' }, off ? [off] : []);
+  return w;
+}
+function mkCanvas(parent, w, h) { const c = document.createElement('canvas'); c.style.width = w + 'px'; c.style.height = h + 'px'; parent.appendChild(c); return c; }
+
+const THEMES = {
+  meadow: { decor: ['tree', 'flower', 'candy', 'rock'], pal: [['#ff8fb1', '#8ce99a'], ['#b2f2bb', '#f783ac'], ['#ffc9de', '#69db7c']], names: ['Slime Kẹo'] },
+  forest: { decor: ['mushroom', 'pine', 'stump', 'fern'], pal: [['#b197fc', '#e8b88a'], ['#9775fa', '#d9a35f'], ['#c0a3e8', '#8d5a2b']] },
+  beach: { decor: ['palm', 'shell', 'coral', 'rock'], pal: [['#74c0fc', '#3bc9db'], ['#66d9e8', '#4dabf7'], ['#99e9f2', '#1c7ed6']] },
+  volcano: { decor: ['lavarock', 'crystal', 'deadtree', 'vent'], pal: [['#ff8787', '#ffa94d'], ['#ff922b', '#e03131'], ['#fa5252', '#ffd43b']] },
+  fortress: { decor: ['gear', 'pipe', 'crate', 'lamp'], pal: [['#adb5bd', '#3bc9db'], ['#9fb3b8', '#d9a441'], ['#868e96', '#20c997']] },
+};
+const DUNGEON_DECOR = ['pillar', 'torch', 'bones'];
+const BODIES = ['blob', 'round', 'tall', 'cloud', 'box', 'bug'], TOPS = ['none', 'horns', 'ears', 'antenna', 'leaf', 'crown'];
+const MOUTHS = ['fangs', 'grin', 'o', 'teeth'];
+function mobLook(theme, i, tier) {
+  const R = rng(i * 31 + 5), P = THEMES[theme].pal[i % 3];
+  return { seed: 100 + i * 7, theme, body: BODIES[(i + (tier || 0)) % 6], color: P[0], accent: P[1], eyes: 1 + (i % 3), top: TOPS[(i * 2 + 1) % 6],
+    mouth: MOUTHS[i % 4], feet: i % 2 === 0, tier: tier === undefined ? i % 4 : tier, name: 'Quái ' + i };
+}
+function makeStage(theme, dungeon, seed) {
+  const R = rng(seed), kinds = THEMES[theme].decor.concat(dungeon ? DUNGEON_DECOR : []);
+  const decor = [];
+  for (let i = 0; i < (dungeon ? 20 : 18); i++) {
+    const kind = kinds[i % kinds.length], r = kind === 'tree' || kind === 'palm' || kind === 'pine' || kind === 'pillar' ? 24 : 18;
+    decor.push({ kind, x: 40 + R() * 880, y: 60 + R() * 500, r });
+  }
+  // clear the middle strip a bit so the demo characters are visible
+  decor.forEach(d => { if (Math.abs(d.x - 480) < 120 && d.y > 200 && d.y < 500) d.x += d.x < 480 ? -200 : 200; });
+  return { s: 0, theme, dungeon, seed, decor, chest: { x: 760, y: 440 }, portal: { x: 180, y: 130 } };
+}
+function mapScene(theme, t, o) {
+  o = o || {};
+  const heroes = ['tho', 'sao', 'robot', 'meo', 'cun'], hero = heroes[Math.floor(t / 4) % 5];
+  const px = 480 + Math.sin(t * 0.8) * 160, moving = Math.cos(t * 0.8) > 0.2 || Math.cos(t * 0.8) < -0.2;
+  const mobs = [0, 1, 2, 3].map(i => ({
+    id: i, x: 200 + i * 190 + Math.sin(t * 0.5 + i) * 30, y: 300 + (i % 2) * 140 + Math.cos(t * 0.6 + i) * 20, dir: Math.cos(t * 0.5 + i) > 0 ? 1 : -1, moving: i % 2 === 0,
+    look: mobLook(theme, i, i),
+  }));
+  return { mode: 'map', t, map: {
+    player: { x: px, y: 480, dir: Math.cos(t * 0.8) > 0 ? 1 : -1, moving, hero },
+    mobs,
+    boss: o.boss || null,
+    chest: { x: 760, y: 440, open: !!o.chestOpen, locked: o.locked !== false },
+    portal: { x: 180, y: 130, active: !!o.portalActive },
+    target: { x: 600, y: 520 },
+  } };
+}
+const FX_KINDS = ['playerAttack', 'playerWeak', 'playerMiss', 'enemyAttack', 'block', 'dodge', 'heal', 'levelUp', 'enemyDefeated', 'castQuestion'];
+const FX_LABEL = { playerAttack: 'Siêu tốc!', playerWeak: 'Đánh hụt lực…', playerMiss: 'Trượt!', dodge: 'Né!' };
+const FX_PEAK = { playerAttack: 0.5, playerWeak: 0.5, playerMiss: 0.5, enemyAttack: 0.5, block: 0.55, dodge: 0.45, heal: 0.4, levelUp: 0.5, enemyDefeated: 0.6, castQuestion: 0.5 };
+function battleScene(t, o) {
+  const theme = o.theme, enemy = o.boss ? { bossId: o.boss } : { mob: o.mob || mobLook(theme, 3, o.tier === undefined ? 2 : o.tier) };
+  return { mode: 'battle', t, battle: {
+    theme, dungeon: !!o.dungeon, player: { hero: o.hero || 'tho', hpFrac: 0.8, weapon: { type: o.weapon || 'sword', rarity: o.rarity === undefined ? 2 : o.rarity } },
+    enemy, enemyHpFrac: 0.7, enemyIsBoss: !!o.boss, fx: o.fx || [],
+  } };
+}
+
+/* ---------- views ---------- */
+function runSingle(sceneFn, theme, dungeon, seed) {
+  window._benchN = +(Q.get('bench') || 0);
+  const wrap = document.getElementById('wrap');
+  const w = startWorker(mkCanvas(wrap, 960, 600), 960, 600);
+  w.postMessage({ type: 'stage', stage: makeStage(theme, dungeon, seed) });
+  const send = () => w.postMessage({ type: 'scene', scene: sceneFn(performance.now() / 1000) });
+  send(); setInterval(send, 33);
+  if (Q.get('spin')) { const e = performance.now() + +Q.get('spin'); while (performance.now() < e); } // test hook for headless screenshots: give the worker real time to start
+  if (window._benchN) [400, 1800, 3200].forEach(d => setTimeout(() => w.postMessage({ type: 'bench', n: window._benchN }), d));
+  document.addEventListener('visibilitychange', () => w.postMessage({ type: 'visibility', hidden: document.hidden }));
+}
+
+/* ---------- v4 views: cast / aura / speed fx / weapons ---------- */
+const ICON_VIEWS = ['cast-heroes', 'cast-villains', 'weapons5'], GRID_VIEWS = ['boss-aura', 'fx-speed'];
+function iconGrid(items, size, perRow) { // items: [{what, label, glow}]; one hidden worker answers all icon requests
+  const box = document.getElementById('icons');
+  const wrap = document.getElementById('wrap'); wrap.style.height = '2px'; wrap.style.width = '2px';
+  const w = startWorker(mkCanvas(wrap, 2, 2), 2, 2, 'icons');
+  const slots = {}; let req = 0;
+  box.style.cssText = 'display:grid;grid-template-columns:repeat(' + perRow + ',' + size + 'px);gap:4px 6px;justify-content:center;padding:6px';
+  let got = 0;
+  w.addEventListener('message', e => { if (e.data.type === 'icon') { slots[e.data.reqId].getContext('2d').drawImage(e.data.bitmap, 0, 0); if (++got % 10 === 0 || got === items.length) console.log('ICONS ' + got + '/' + items.length + ' at ' + performance.now().toFixed(0) + 'ms'); } });
+  items.forEach(it => {
+    const cell = document.createElement('div'); cell.style.cssText = 'text-align:center;font-size:11px;line-height:1.1';
+    const c = document.createElement('canvas'); c.width = c.height = size; c.style.cssText = 'width:' + size + 'px;height:' + size + 'px;background:#fffaf0;border-radius:8px';
+    cell.appendChild(c); const l = document.createElement('div'); l.textContent = it.label; cell.appendChild(l); box.appendChild(cell);
+    const id = ++req; slots[id] = c; w.postMessage({ type: 'icon', reqId: id, what: it.what, size, glow: !!it.glow });
+  });
+  if (Q.get('spin')) { const e = performance.now() + +Q.get('spin'); while (performance.now() < e); } // headless screenshots: let the worker finish before the first paint
+}
+function cellGrid(n, cols, labelFn, sceneFn, themeFn, stageSeed) { // n small canvases (480x300), each its own worker, driven by sceneFn(i, tNow)
+  const grid = document.getElementById('grid'); grid.style.gridTemplateColumns = 'repeat(' + cols + ', 480px)';
+  for (let i = 0; i < n; i++) {
+    const cell = document.createElement('div'); cell.className = 'cell'; cell.innerHTML = '<b>' + labelFn(i) + '</b>'; grid.appendChild(cell);
+    const w = startWorker(mkCanvas(cell, 480, 300), 480, 300, 'c' + i);
+    w.postMessage({ type: 'stage', stage: makeStage(themeFn(i), false, stageSeed + i) });
+    setInterval(() => w.postMessage({ type: 'scene', scene: sceneFn(i, performance.now() / 1000) }), 100);
+  }
+}
+const AURA_CASES = [['meadow', 'V01'], ['forest', 'V10'], ['beach', 'V46'], ['volcano', 'V40'], ['fortress', 'V50'], ['fortress', 'CU']];
+const SPEED_CASES = [[0.2, 1], [0.5, 3], [0.9, 6]];
+const WEAPON_TYPES = ['sword', 'wand', 'pencil', 'ruler', 'hammer'];
+if (ICON_VIEWS.includes(VIEW) || GRID_VIEWS.includes(VIEW)) document.getElementById('wrap').style.display = 'none';
+if (VIEW === 'cast-heroes') {
+  iconGrid(Array.from({ length: 50 }, (_, i) => { const c = 'H' + String(i + 1).padStart(2, '0'); return { what: { hero: c }, label: c }; })
+    .concat([{ what: { hero: 'tho' }, label: 'old tho' }, { what: { hero: 'cu' }, label: 'old cu' }]), 110, 11);
+} else if (VIEW === 'cast-villains') {
+  iconGrid(Array.from({ length: 50 }, (_, i) => { const c = 'V' + String(i + 1).padStart(2, '0'); return { what: { boss: c }, label: c }; })
+    .concat([{ what: { boss: 'CU' }, label: 'CU' }, { what: { mob: { sprite: 'V08', tier: 0 } }, label: 'mob V08' }]), 110, 11);
+} else if (VIEW === 'weapons5') {
+  const items = [];
+  WEAPON_TYPES.forEach(type => { for (let r = 0; r < 5; r++) items.push({ what: { weapon: { type, rarity: r } }, label: type + ' r' + r }); });
+  for (let r = 0; r < 5; r++) items.push({ what: { weapon: { type: 'sword', rarity: r } }, label: 'glow r' + r, glow: true });
+  for (let r = 0; r < 5; r++) items.push({ what: { weapon: { type: 'mystery', rarity: r } }, label: 'mystery r' + r, glow: true });
+  iconGrid(items, 150, 5);
+} else if (VIEW === 'boss-aura') { // map with an UNSEALED boss per world (+ CU), live aura; ?battle=1 shows the battle backdrop instead
+  const battle = Q.get('battle') === '1';
+  cellGrid(AURA_CASES.length, 2, i => AURA_CASES[i][0] + ' ' + AURA_CASES[i][1], (i, t) => {
+    const th = AURA_CASES[i][0], code = AURA_CASES[i][1];
+    if (battle) return battleScene(t, { theme: th, boss: code, hero: 'H12' });
+    const sc = mapScene(th, t, { locked: false, boss: { id: 1, x: 240, y: 170, bossId: code, sealed: false } });
+    sc.map.mobs = sc.map.mobs.slice(0, 2).map((m, k) => Object.assign(m, { look: { sprite: ['V08', 'V22'][k], tier: k * 3 } }));
+    return sc;
+  }, i => AURA_CASES[i][0], 60);
+} else if (VIEW === 'fx-speed') { // frozen playerAttack at intensity 0.2/0.5/0.9 x combo 1/3/6 (?at=0.46 impact moment, 0.62 later)
+  const at = +(Q.get('at') || 0.48), T = 50;
+  cellGrid(SPEED_CASES.length, 2, i => 'intensity ' + SPEED_CASES[i][0] + ' combo ' + SPEED_CASES[i][1], i => {
+    const fx = [{ id: 1, kind: 'playerAttack', value: 40 + i * 30, label: SPEED_CASES[i][0] >= 0.8 ? 'Siêu tốc!' : 'Tốt!', intensity: SPEED_CASES[i][0], combo: SPEED_CASES[i][1], t0: T - at }];
+    const sc = battleScene(T, { theme: ['meadow', 'forest', 'beach'][i], boss: i === 2 ? 'V40' : null, tier: 2, hero: ['H02', 'H15', 'H30'][i], weapon: ['sword', 'wand', 'hammer'][i], rarity: 2 + i, fx });
+    if (i < 2) sc.battle.enemy = { mob: { sprite: ['V08', 'V22'][i], tier: 2 } };
+    return sc;
+  }, i => ['meadow', 'forest', 'beach'][i], 70);
+}
+/* ---------- overworld (stage-select region map): ?view=overworld|overworld-travel&w=1..5&prog=N&at=seconds&bench=N ----------
+   overworld: hero walks between the open areas (prog = cleared areas, the next one pulses); with bench=N the scene is frozen mid-walk (worst case: dust, boss aura, drawing road).
+   overworld-travel: the arrival cutscene (pop stars -> road draws -> lock breaks -> walk; w5 or prog=8 -> next world). at=T freezes it T seconds in. */
+const OW_BOSS = { 1: ['V31', 'V01'], 2: ['V24', 'V10'], 3: ['V47', 'V46'], 4: ['V17', 'V40'], 5: ['V38', 'V50'] };
+const OW_REGIONS = { 1: ['Khu 1: Vùng Đồng Kẹo', 'Khu 2: Hang Thạch Nhầy'], 2: ['Khu 1: Rừng Nấm Sương', 'Khu 2: Tháp Phù Thủy Mèo Mun'], 3: ['Khu 1: Bờ San Hô Gãy', 'Khu 2: Vực Đáy Biển'], 4: ['Khu 1: Núi Lửa Gầm', 'Khu 2: Lõi Dung Nham'], 5: ['Khu 1: Pháo Đài Bánh Răng', 'Khu 2: Phòng Thí Nghiệm Ngầm'] };
+const OW_STARS = [3, 2, 3, 3, 1, 2, 3, 3];
+function owViewFor(w, prog) { // prog = areas cleared in world w
+  const nodes = [], roads = [];
+  for (let i = 0; i < 8; i++) {
+    const boss = i === 3 ? OW_BOSS[w][0] : i === 7 ? OW_BOSS[w][1] : null;
+    nodes.push({ state: i < prog ? 'cleared' : i === prog ? 'next' : 'locked', stars: i < prog ? OW_STARS[i] : 0, boss });
+  }
+  for (let i = 0; i < 7; i++) roads.push(i < prog ? 1 : 0);
+  roads.push(prog >= 8 && w < 5 ? 1 : 0, w > 1 ? 1 : 0);
+  return { nodes, roads, exitLocked: w < 5 && prog < 8 };
+}
+function owWorldMsg(w) { const m = Overworld.layoutMsg(w); m.regions = OW_REGIONS[w]; return { type: 'world', world: m }; }
+if (VIEW === 'overworld' || VIEW === 'overworld-travel') {
+  window._benchN = +(Q.get('bench') || 0);
+  const wrap = document.getElementById('wrap'), travel = VIEW === 'overworld-travel';
+  const wk = startWorker(mkCanvas(wrap, 960, 600), 960, 600, VIEW);
+  let w = +(Q.get('w') || 1), prog = Q.has('prog') ? +Q.get('prog') : (travel ? 3 : 3);
+  const hero = Q.get('hero') || 'H12';
+  for (let i = 1; i <= (Q.get('all') ? 5 : 0); i++) wk.postMessage(owWorldMsg(i));
+  wk.postMessage(owWorldMsg(w));
+  let st = Overworld.create(w, Math.min(7, prog));
+  const at = Q.has('at') ? +Q.get('at') : -1, t0 = performance.now() / 1000;
+  let clock = 0, frozen = false, next = 0, restartAt = 0, n = 0;
+  function startTravel() {
+    const s = (w - 1) * 8 + prog - 1; // stage just cleared
+    st = Overworld.create(w, Math.max(0, prog - 1));
+    Overworld.travel(st, Overworld.plan(s, false, true, 3));
+  }
+  if (travel) { if (prog < 1) prog = 1; startTravel(); }
+  else if (window._benchN || Q.has('walk')) { st = Overworld.create(w, 1); st.dust = []; Overworld.walkTo(st, Math.min(prog, 7)); }
+  function step(dt) {
+    clock += dt;
+    Overworld.update(st, dt);
+    Overworld.takeEvents(st).forEach(e => {
+      if (e.type === 'switchWorld') { w = e.to; prog = 0; wk.postMessage(owWorldMsg(w)); }
+      if (e.type === 'cutDone') restartAt = clock + 1.4;
+      if (e.type === 'arrive' && !travel) restartAt = clock + 0.8;
+    });
+  }
+  function tick() {
+    if (!frozen) {
+      if (at >= 0 && travel) { while (clock < at - 1e-6) step(Math.min(1 / 30, at - clock)); frozen = true; }
+      else if (window._benchN && !travel) { while (clock < 0.9) step(1 / 30); frozen = true; }
+      else {
+        const nowS = performance.now() / 1000; step(Math.min(0.1, nowS - t0 - clock));
+        if (restartAt && clock > restartAt) {
+          restartAt = 0;
+          if (travel) { prog = prog >= 8 ? 1 : prog + 1; startTravel(); }
+          else { n++; Overworld.walkTo(st, [0, Math.min(prog, 7), 2, 4 % (prog + 1), prog][n % 5] % (Math.min(prog, 7) + 1)); }
+        }
+      }
+    }
+    const view = owViewFor(st.world, prog);
+    wk.postMessage({ type: 'scene', scene: Overworld.scene(st, 100 + clock, view, hero) });
+  }
+  tick(); setInterval(tick, 33);
+  if (Q.get('spin')) { const e = performance.now() + +Q.get('spin'); while (performance.now() < e); }
+  if (window._benchN) [400, 1800, 3200].forEach(d => setTimeout(() => wk.postMessage({ type: 'bench', n: window._benchN }), d));
+  document.addEventListener('visibilitychange', () => wk.postMessage({ type: 'visibility', hidden: document.hidden }));
+}
+
+/* ---------- story intro (js/intro.js + drawIntro): ?view=intro&beat=N[&bt=seconds][&hero=H12|none][&bench=N][&play=1][&async=1] ----------
+   default: frozen at beat N, bt seconds in (default: a good moment of the beat). play=1: the real state machine runs (auto-advance), like the game. */
+if (VIEW === 'intro') {
+  window._benchN = +(Q.get('bench') || 0);
+  const wrap = document.getElementById('wrap');
+  const wk = startWorker(mkCanvas(wrap, 960, 600), 960, 600, 'intro');
+  const hero = Q.get('hero') === 'none' ? null : (Q.get('hero') || 'H12');
+  const st = Intro.create(hero), beat = +(Q.get('beat') || 0), GOOD = [4.5, 3.2, 5.2, 6.4, 4.2, 4.6, 3.6, 3.4];
+  const play = Q.get('play') === '1';
+  if (!play) Intro.seek(st, beat, Q.has('bt') ? +Q.get('bt') : GOOD[beat]);
+  wk.postMessage({ type: 'introwarm', cast: st.cast, star: st.hero });
+  let last = performance.now() / 1000;
+  function tick() {
+    const now = performance.now() / 1000;
+    if (play) Intro.update(st, Math.min(0.1, now - last));
+    last = now;
+    wk.postMessage({ type: 'scene', scene: Intro.scene(st) });
+    hud.textContent = 'beat ' + st.beat + ' t=' + st.t.toFixed(2);
+  }
+  tick(); setInterval(tick, 33);
+  if (Q.get('spin')) { const e = performance.now() + +Q.get('spin'); while (performance.now() < e); }
+  if (window._benchN) [400, 1800, 3200].forEach(d => setTimeout(() => wk.postMessage({ type: 'bench', n: window._benchN }), d));
+  document.addEventListener('visibilitychange', () => wk.postMessage({ type: 'visibility', hidden: document.hidden }));
+}
+if (VIEW === 'icons' || (VIEW === 'fx' && Q.get('set') !== null)) document.getElementById('wrap').style.display = 'none';
+const dungeon = Q.get('dungeon') === '1' || VIEW === 'map-dungeon';
+if (VIEW.startsWith('map-') && VIEW !== 'map-dungeon') {
+  const theme = VIEW.slice(4);
+  runSingle(t => mapScene(theme, t, { portalActive: theme === 'meadow' || theme === 'beach' }), theme, dungeon, 11);
+} else if (VIEW === 'map-dungeon') {
+  const theme = Q.get('theme') || 'forest';
+  runSingle(t => mapScene(theme, t, { portalActive: false }), theme, true, 21);
+} else if (VIEW === 'boss-map') {
+  const theme = Q.get('theme') || 'volcano', sealed = Q.get('sealed') !== '0';
+  runSingle(t => mapScene(theme, t, { locked: false, portalActive: false, boss: { id: 1, x: 480, y: 150, bossId: Q.get('boss') || 'rong', sealed } }), theme, dungeon, 31);
+} else if (VIEW === 'battle-mob' || VIEW === 'battle-boss') {
+  const theme = Q.get('theme') || (VIEW === 'battle-boss' ? 'volcano' : 'meadow');
+  const o = { theme, dungeon, boss: VIEW === 'battle-boss' ? (Q.get('boss') || 'rong') : null, hero: Q.get('hero') || 'tho', tier: Q.get('tier') === null ? undefined : +Q.get('tier'),
+    weapon: Q.get('weapon') || 'sword', rarity: Q.get('rarity') === null ? 2 : +Q.get('rarity') };
+  const t0 = performance.now() / 1000;
+  runSingle(t => { // a castQuestion pulse every 3 s
+    o.fx = (t - t0) % 3 < 1.2 ? [{ id: 1, kind: 'castQuestion', t0: t - ((t - t0) % 3) }] : [];
+    return battleScene(t, o);
+  }, theme, dungeon, 41);
+} else if (VIEW === 'battle-fx') { // bench/screenshot: max-combo "Siêu tốc!" playerAttack (loops every 1.5 s) on a tier-3 mob or ?boss=
+  const theme = Q.get('theme') || 'meadow', t0 = performance.now() / 1000, at = Q.get('at');
+  runSingle(t => {
+    const tt0 = window._benchN ? t : at !== null ? t - +at : t0 + Math.floor((t - t0) / 1.5) * 1.5;
+    const fx = [{ id: 1 + Math.floor(tt0 * 10), kind: 'playerAttack', value: 120, label: 'Siêu tốc!', intensity: 0.95, combo: 8, t0: tt0 }];
+    const sc = battleScene(t, { theme, boss: Q.get('boss'), tier: 3, hero: Q.get('hero') || 'H12', weapon: 'sword', rarity: 4, fx });
+    if (!Q.get('boss')) sc.battle.enemy = { mob: { sprite: 'V22', tier: 3 } };
+    return sc;
+  }, theme, false, 61);
+} else if (VIEW === 'fx' && Q.get('set') === null) {
+  const theme = Q.get('theme') || 'meadow', t0 = performance.now() / 1000;
+  runSingle(t => {
+    const idx = Math.floor((t - t0) / 1.5), kind = FX_KINDS[idx % FX_KINDS.length], start = t0 + idx * 1.5;
+    const fx = [{ id: idx, kind, value: 25, label: FX_LABEL[kind], t0: start }];
+    if (kind === 'enemyDefeated') fx[0].value = undefined;
+    const sc = battleScene(t, { theme, boss: null, tier: 1, hero: 'meo', weapon: 'hammer', rarity: 3, fx });
+    sc.battle.enemyHpFrac = kind === 'enemyDefeated' ? 0 : 0.7;
+    hud.textContent = kind;
+    return sc;
+  }, theme, false, 51);
+} else if (VIEW === 'fx') { // frozen 2x2 grid at each effect's peak: ?view=fx&set=0|1|2
+  const set = +Q.get('set'), grid = document.getElementById('grid'), kinds = FX_KINDS.slice(set * 4, set * 4 + 4);
+  kinds.forEach((kind, i) => {
+    const cell = document.createElement('div'); cell.className = 'cell'; cell.innerHTML = '<b>' + kind + '</b>'; grid.appendChild(cell);
+    const w = startWorker(mkCanvas(cell, 480, 300), 480, 300, kind);
+    const theme = ['meadow', 'forest', 'beach', 'volcano'][(i + set) % 4];
+    w.postMessage({ type: 'stage', stage: makeStage(theme, false, 5) });
+    const T = 50, at = +(Q.get('at') || FX_PEAK[kind]);
+    setInterval(() => {
+      const fx = [{ id: 1, kind, value: kind === 'enemyDefeated' ? undefined : kind === 'heal' ? 18 : 25, label: FX_LABEL[kind], t0: T - at }];
+      const sc = battleScene(T, { theme, boss: i % 2 ? 'gloomo' : null, tier: 2, hero: ['tho', 'cu', 'robot', 'giot'][i], weapon: ['sword', 'wand', 'pencil', 'ruler', 'hammer'][(i + set) % 5], rarity: 3, fx });
+      sc.battle.enemyHpFrac = kind === 'enemyDefeated' ? 0 : 0.6;
+      w.postMessage({ type: 'scene', scene: sc });
+    }, 100);
+  });
+} else if (VIEW === 'cache') { // ?view=cache&n=20: load N different stages (new random mobs each) and log the worker cache size after each 'stage' message
+  const N = +(Q.get('n') || 20), themes = Object.keys(THEMES), wrap = document.getElementById('wrap');
+  const w = startWorker(mkCanvas(wrap, 960, 600), 960, 600, 'cache');
+  let i = 0, t0 = performance.now() / 1000;
+  (function step() {
+    if (i >= N) { console.log('CACHE done stages=' + N); return; }
+    const theme = themes[i % themes.length];
+    w.postMessage({ type: 'stage', stage: makeStage(theme, i % 4 === 3, 100 + i) });
+    const mob = k => (Q.get('old') ? mobLook(theme, i * 5 + k, k) : { sprite: 'V' + String(1 + (i * 5 + k) % 50).padStart(2, '0'), tier: k });
+    const map = () => ({ mode: 'map', t: performance.now() / 1000 - t0, map: { player: { x: 480, y: 480, dir: 1, moving: false, hero: 'tho' },
+      mobs: [0, 1, 2].map(k => ({ id: k, x: 250 + k * 200, y: 320, dir: 1, moving: false, look: mob(k) })), boss: null,
+      chest: { x: 760, y: 440, open: false, locked: true }, portal: { x: 180, y: 130, active: false }, target: { x: 600, y: 520 } } });
+    w.postMessage({ type: 'scene', scene: map() });
+    setTimeout(() => { w.postMessage({ type: 'scene', scene: battleScene(performance.now() / 1000 - t0, { theme, boss: null, tier: i % 4, hero: 'tho', mob: mob(i % 4) }) }); }, 150);
+    i++; setTimeout(step, 350);
+  })();
+} else if (VIEW === 'icons') {
+  const box = document.getElementById('icons'), HEROES = ['sao', 'tho', 'robot', 'meo', 'cun', 'nam', 'cu', 'rua', 'khunglong', 'giot'];
+  const BOSSES = ['gloomo', 'maygiong', 'bulong', 'doi', 'ma', 'rong', 'nhen', 'bingo', 'camap', 'meomun'];
+  const wrap = document.getElementById('wrap'); wrap.style.height = '2px'; wrap.style.width = '2px';
+  const w = startWorker(mkCanvas(wrap, 2, 2), 2, 2);
+  let req = 0; const slots = {};
+  function row(label, items) {
+    const r = document.createElement('div'); r.className = 'row'; r.innerHTML = '<span>' + label + '</span>'; box.appendChild(r);
+    items.forEach(what => {
+      const c = document.createElement('canvas'); c.width = c.height = 160; r.appendChild(c);
+      const id = ++req; slots[id] = c; w.postMessage({ type: 'icon', reqId: id, what, size: 160 });
+    });
+  }
+  w.addEventListener('message', e => {
+    if (e.data.type !== 'icon') return;
+    const c = slots[e.data.reqId]; c.getContext('2d').drawImage(e.data.bitmap, 0, 0);
+  });
+  row('heroes', HEROES.map(hero => ({ hero })));
+  row('bosses', BOSSES.map(boss => ({ boss })));
+  row('mobs', [0, 1, 2, 3].map(t => mobLook('meadow', 0, t)).concat([0, 1, 2, 3].map(t => mobLook('volcano', 1, t))).concat([mobLook('forest', 2, 3), mobLook('beach', 4, 3)]).map(mob => ({ mob })));
+  ['sword', 'wand', 'pencil', 'ruler', 'hammer'].forEach((type, i) => { if (i < 5) row(type, [0, 1, 2, 3].map(rarity => ({ weapon: { type, rarity } }))); });
+}
+
+</script>
+</body>
+</html>

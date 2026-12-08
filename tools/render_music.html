@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>render_music</title></head>
+<body>
+<!-- Build-time page driven by tools/render_music.py (served over http by that script; not shipped in the APK).
+     It renders every loop (5 tracks x 5 worlds) and jingle with the EXISTING composer in js/music.js and POSTs the raw
+     mono Float32 PCM back to the script, which encodes OGG Vorbis. Loops are sent with PAD frames of cyclic extension
+     on both ends: [last PAD frames][loop][first PAD frames]. -->
+<pre id="out">starting</pre>
+<script src="../js/music.js"></script>
+<script>
+(function () {
+  'use strict';
+  var M = window.Music, out = document.getElementById('out'), PAD = M.PAD, SR = M.SR;
+  var only = (location.search.match(/only=([^&]*)/) || [])[1] || '';   // optional filter, e.g. ?only=battle
+  function say(t) { out.textContent += '\n' + t; }
+  function post(path, body) { return fetch(path, { method: 'POST', body: body }).then(function (r) { if (!r.ok) { throw new Error(path + ' -> ' + r.status); } return r.text(); }); }
+
+  var jobs = [];
+  M.tracks.forEach(function (nm) { for (var w = 1; w <= 5; w++) { jobs.push({ name: nm, world: w }); } });
+  M.jingles.forEach(function (nm) { jobs.push({ name: nm, world: 0 }); });
+  if (only) { jobs = jobs.filter(function (j) { return only.split(',').indexOf(j.name) >= 0; }); }
+
+  M._setSlice(1e9);   // headless pages are hidden and timers run at 1 Hz: build each node graph in one go
+  var chain = Promise.resolve();
+  jobs.forEach(function (j) {
+    chain = chain.then(function () {
+      var t0 = Date.now();
+      return M._render(j.name, j.world).then(function (buf) {
+        if (!buf) { throw new Error('render failed: ' + j.name + ' ' + j.world); }
+        var d = buf.getChannelData(0), L = d.length, f32;
+        if (buf.sampleRate !== SR || buf.numberOfChannels !== 1) { throw new Error('unexpected format ' + buf.sampleRate + '/' + buf.numberOfChannels); }
+        if (j.world) {
+          f32 = new Float32Array(L + 2 * PAD);
+          f32.set(d.subarray(L - PAD), 0);
+          f32.set(d, PAD);
+          f32.set(d.subarray(0, PAD), PAD + L);
+        } else {
+          f32 = new Float32Array(d);
+        }
+        say(M._fileName(j.name, j.world) + ' ' + L + ' frames, rendered in ' + (Date.now() - t0) + ' ms');
+        return post('/put/' + M._fileName(j.name, j.world) + '?loop=' + (j.world ? L : 0) + '&frames=' + f32.length, f32.buffer);
+      });
+    });
+  });
+  chain.then(function () { return post('/done', 'ok'); }, function (e) { say('ERROR ' + e.message); return post('/error', String(e.message)); })
+    .then(function () { say('finished'); });
+})();
+</script>
+</body></html>

@@ -1,0 +1,6 @@
+# Bản build APK, sinh lại bằng script trong android/
+dist/
+android/build/
+*.apk
+# File nén sao lưu
+*.7z

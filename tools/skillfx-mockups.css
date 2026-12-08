@@ -1,0 +1,73 @@
+/* Skill-FX mockups: override CSS, loaded after css/game.css. Mockup only. */
+#diag { display: none !important; }
+
+/* the old one-line "<Monster> tung chiêu <attack>!" is replaced by every variant */
+#bt-attack { display: none !important; }
+
+/* A / B keep the question in the panel but give it the freed-up line */
+body.v-A #bt-question, body.v-B #bt-question { font-size: 60px; height: 74px; line-height: 74px; margin-top: 6px; }
+body.v-A #bt-question.long, body.v-B #bt-question.long { font-size: 46px; }
+/* C..F move the question into the scene: the panel keeps only answer + timer, centred */
+body.v-C #bt-question, body.v-D #bt-question, body.v-E #bt-question, body.v-F #bt-question, body.v-G #bt-question { display: none !important; }
+body.v-C .bt-q, body.v-D .bt-q, body.v-E .bt-q, body.v-F .bt-q, body.v-G .bt-q { justify-content: center; }
+
+/* ---------- fx root (scene area above the 172px panel) ---------- */
+#fx { position: absolute; left: 0; top: 0; width: 960px; height: 428px; overflow: hidden; pointer-events: none; font-family: var(--font); }
+#fx .box { position: absolute; will-change: transform, opacity; }
+#fx svg { display: block; overflow: visible; }
+#fx .tl { position: absolute; display: flex; align-items: center; justify-content: center; text-align: center; }
+#fx .t { display: inline-block; white-space: nowrap; font-weight: bold; line-height: 1.05; color: #fff; }
+/* thick crayon outline around kid-size lettering: stroke painted under the fill */
+#fx .k { -webkit-text-stroke: 0.2em var(--ink); paint-order: stroke fill; stroke-linejoin: round; text-shadow: 0.06em 0.09em 0 rgba(43, 26, 74, 0.35); }
+#fx .ink { color: var(--ink); }
+#fx .small { font-size: 23px; }
+
+/* ---------- animations (transform / opacity only) ---------- */
+@keyframes fxpop { 0% { transform: scale(0.2) rotate(-14deg); opacity: 0; } 55% { transform: scale(1.18) rotate(3deg); opacity: 1; } 100% { transform: scale(1) rotate(-2deg); opacity: 1; } }
+@keyframes fxidle { 0% { transform: translateY(0) rotate(-1deg); } 100% { transform: translateY(-5px) rotate(1deg); } }
+@keyframes fxbeat { 0% { transform: scale(1) rotate(-3deg); } 100% { transform: scale(1.05) rotate(2deg); } }
+@keyframes fxfly { 0% { transform: translate(120px, 20px) scale(0.35); opacity: 0; } 60% { transform: translate(-12px, -4px) scale(1.06); opacity: 1; } 100% { transform: translate(0, 0) scale(1); opacity: 1; } }
+@keyframes fxbob { 0% { transform: translateY(0); } 100% { transform: translateY(-7px); } }
+@keyframes fxswing { 0% { transform: rotate(-9deg) scale(0.97); } 100% { transform: rotate(9deg) scale(1.04); } }
+@keyframes fxswing2 { 0% { transform: rotate(-5deg) scale(0.98); } 100% { transform: rotate(5deg) scale(1.03); } }
+@keyframes fxtrail { 0% { transform: translateX(10px); opacity: 0.75; } 100% { transform: translateX(-4px); opacity: 1; } }
+@keyframes fxunroll { 0% { transform: scaleY(0.12); } 100% { transform: scaleY(1); } }
+@keyframes fxdrop { 0% { transform: translateY(-24px); opacity: 0; } 100% { transform: translateY(0); opacity: 1; } }
+@keyframes fxfade { 0% { opacity: 0; } 100% { opacity: 1; } }
+
+.a-pop { animation: fxpop 0.55s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+.a-idle { animation: fxidle 1.4s ease-in-out infinite alternate; }
+.a-beat { animation: fxbeat 0.9s ease-in-out infinite alternate; }
+.a-fly { animation: fxfly 0.6s ease-out both; }
+.a-bob { animation: fxbob 1.2s ease-in-out infinite alternate; }
+.a-swing { animation: fxswing 1.6s ease-in-out infinite alternate; }
+.a-trail { animation: fxtrail 0.35s ease-in-out infinite alternate; }
+.a-unroll { animation: fxunroll 0.5s ease-out both; transform-origin: 50% 0; }
+.a-drop { animation: fxdrop 0.45s ease-out both; }
+.a-fade { animation: fxfade 0.3s 0.35s both; }
+.a-swing2 { animation: fxswing2 1.8s ease-in-out infinite alternate; }
+
+@keyframes fxurg { 0% { transform: scale(0.97); opacity: 0.9; } 100% { transform: scale(1.09); opacity: 0; } }
+@keyframes fxspin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+@keyframes fxblink { 0% { opacity: 0; } 100% { opacity: 0.85; } }
+.a-urg { animation: fxurg var(--pd, 1.4s) ease-out infinite; }
+.a-spin { animation: fxspin var(--sd, 3s) linear infinite; }
+.a-blink { animation: fxblink var(--pd, 0.5s) ease-in-out infinite alternate; }
+
+body.urg-70 #bt-timer { width: 70% !important; }
+body.urg-15 #bt-timer { width: 15% !important; background: var(--red) !important; }
+
+/* ---------- v2 answer panel (variant G): no empty band; big answer box, prominent urgency bar, finger-size potion ---------- */
+body.v-G .bt-q { justify-content: center; gap: 8px; }
+body.v-G #fxhint { align-self: flex-start; font-size: 20px; font-weight: bold; line-height: 24px; padding: 1px 12px; border: 3px solid var(--ink); border-radius: 12px; background: var(--elp, #fff); color: var(--ink); }
+body.v-G.urg-15 #fxhint { background: #ffe3e3; color: #c92a2a; border-color: #c92a2a; }
+body.v-G .bt-ans-row { height: 68px; margin-top: 0; gap: 12px; }
+body.v-G #bt-answer { height: 68px; font-size: 48px; line-height: 58px; border-width: 5px; border-radius: 18px; letter-spacing: 4px; }
+body.v-G #bt-potion { height: 68px; min-width: 116px; font-size: 26px; border-radius: 16px; }
+body.v-G .timer { height: 40px; margin-top: 0; border-width: 4px; border-radius: 20px; }
+body.v-G .timer i { background: var(--elc, #69db7c) !important; }
+body.v-G .timer.warn i { background: #ffd43b !important; }
+body.v-G .timer.danger i, body.v-G.urg-15 .timer i { background: #ff4d4d !important; animation: fxbar 0.45s ease-in-out infinite alternate; }
+body.v-G .timer b { line-height: 30px; font-size: 24px; text-shadow: 2px 2px 0 #fff, -2px -2px 0 #fff, 2px -2px 0 #fff, -2px 2px 0 #fff; }
+body.v-G .timer b::before { content: "⏳ "; }
+@keyframes fxbar { 0% { opacity: 0.7; } 100% { opacity: 1; } }

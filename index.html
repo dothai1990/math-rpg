@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Vương Quốc Số Học</title>
+<link rel="stylesheet" href="css/game.css">
+<link rel="stylesheet" href="css/intro.css">
+</head>
+<body>
+
+<div id="stage">
+  <canvas id="cv"></canvas>
+
+  <!-- DOM overlay: fixed 960x600 design space, scaled to fit the canvas -->
+  <div id="ui">
+
+    <section id="scr-title" class="screen"></section>
+    <section id="scr-hero" class="screen"></section>
+    <section id="scr-stages" class="screen"></section>
+
+    <!-- map HUD -->
+    <div id="hud" class="layer hidden">
+      <div class="hud-portrait" id="hud-portrait"></div>
+      <div class="hud-main">
+        <div class="hud-lv" id="hud-lv">Lv 1</div>
+        <div class="bar hp"><i id="hud-hp-fill"></i><b id="hud-hp-txt"></b></div>
+        <div class="bar xp"><i id="hud-xp-fill"></i></div>
+      </div>
+      <button class="hud-chip" id="hud-hint" title="Thẻ Gợi Ý">🃏 2</button>
+      <div class="hud-chip" id="hud-weapon"></div>
+      <div class="hud-stage" id="hud-stage"></div>
+      <div class="hud-shards" id="hud-shards"></div>
+      <button class="hud-btn" id="hud-bag" title="Túi đồ">🎒</button>
+      <button class="hud-btn" id="hud-menu" title="Menu">⏸</button>
+    </div>
+
+    <!-- battle overlay -->
+    <div id="battle" class="layer hidden">
+      <div class="bt-card bt-player">
+        <div class="bt-icon" id="bt-hero-icon"></div>
+        <div class="bt-info">
+          <div class="bt-name" id="bt-pname"></div>
+          <div class="bar hp"><i id="bt-php"></i><b id="bt-phtxt"></b></div>
+        </div>
+      </div>
+      <div id="bt-banner" class="hidden"></div>
+      <div class="bt-combo hidden" id="bt-combo"></div>
+      <div class="bt-speed" id="bt-speed"></div>
+      <div class="bt-badge hidden" id="bt-badge"></div>
+      <div class="bt-card bt-enemy">
+        <div class="bt-info">
+          <div class="bt-name" id="bt-ename"></div>
+          <div class="bar hp enemy"><i id="bt-ehp"></i><b id="bt-ehtxt"></b></div>
+        </div>
+      </div>
+      <button class="btn small ghost" id="bt-flee">Chạy 🏃</button>
+      <div id="bt-pop"></div>
+
+      <div class="bt-panel">
+        <div class="bt-q">
+          <div id="bt-attack"></div>
+          <div id="bt-question"></div>
+          <div id="bt-hint"></div>
+          <div class="bt-ans-row">
+            <div id="bt-answer"></div>
+            <button class="btn small green" id="bt-hint-btn" title="Thẻ Gợi Ý (phím P)">🃏 Gợi Ý 2</button>
+          </div>
+          <div class="timer"><i id="bt-timer"></i><b id="bt-time"></b></div>
+          <div id="bt-feedback" class="hidden"></div>
+        </div>
+        <div class="numpad" id="numpad"></div>
+      </div>
+    </div>
+
+    <div id="modals"></div>
+    <div id="toast" class="hidden"></div>
+  </div>
+</div>
+
+<noscript>Cần bật JavaScript để chơi game.</noscript>
+
+<!-- Scripts in contract order. If a real file is missing, a temporary stub from _stubs/ is loaded instead. -->
+<script src="js/diag.js"></script>
+<script src="js/perftier.js"></script>
+<script src="js/math.js"></script>
+<script>if (typeof window.MathGen === 'undefined') document.write('<script src="_stubs/math.js"><\/script>');</script>
+<script src="js/balance.js"></script>
+<script>if (typeof window.Balance === 'undefined') document.write('<script src="_stubs/balance.js"><\/script>');</script>
+<script src="js/story.js"></script>
+<script src="js/render-worker.js"></script>
+<script>if (typeof RENDER_WORKER_MAIN === 'undefined') document.write('<script src="_stubs/render-worker.js"><\/script>');</script>
+<!-- v4 cast: each part defines CAST_PART_X(); game.js builds names/descriptions and feeds the sources to the worker -->
+<script src="js/cast/part-0.js"></script>
+<script src="js/cast/part-a.js"></script>
+<script src="js/cast/part-b.js"></script>
+<script src="js/cast/part-c.js"></script>
+<script src="js/cast/part-d.js"></script>
+<script src="assets/music/manifest.js"></script><!-- desktop web build only: lists the pre-rendered OGG files; absent in the APK (music is then rendered once on the device and cached in IndexedDB) -->
+<script src="js/music.js"></script>
+<!-- overworld: stage-select region map (hero route + arrival cutscene state machine; drawn by render-worker.js) -->
+<script src="js/overworld.js"></script>
+<!-- story intro cutscene: logic + subtitles overlay (art is drawn by render-worker.js, mode 'intro') -->
+<script src="js/intro.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>

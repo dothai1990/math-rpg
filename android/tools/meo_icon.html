@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><title>meo icon</title></head>
+<body>
+<!-- Vẽ nhân vật Mèo Mặt Nạ (hero 'meo') bằng đúng mã vẽ của game (worker, kiểu bút sáp) ở độ phân giải cao, nền trong suốt.
+     Kết quả: PNG base64 trong thẻ pre có id out.  Dùng bởi tools/make_icons.py (headless Edge --dump-dom --virtual-time-budget=6000). -->
+<pre id="out"></pre>
+<script src="../../js/perftier.js"></script>
+<script src="../../js/render-worker.js"></script>
+<script src="../../js/cast/part-0.js"></script>
+<script src="../../js/cast/part-a.js"></script>
+<script src="../../js/cast/part-b.js"></script>
+<script src="../../js/cast/part-c.js"></script>
+<script src="../../js/cast/part-d.js"></script>
+<script>
+const SIZE = 1024;
+// Chạy chương trình worker NGAY TRÊN LUỒNG CHÍNH (host mode như render-test ?main=1): mọi thứ là timer / promise của trang,
+// nên --virtual-time-budget đợi được và kết quả luôn có (không phụ thuộc thời gian thật).
+const CAST_PART_SRC = [CAST_PART_0, CAST_PART_A, CAST_PART_B, CAST_PART_C, CAST_PART_D].map(f => f.toString());
+const host = { post: m => setTimeout(() => onWorker(m), 0), handler: null };
+function onWorker(m) {
+  if (m.type === 'frame') { send({ type: 'ack' }); return; }
+  if (m.type === 'ready') { send({ type: 'icon', reqId: 1, what: { hero: 'meo' }, size: SIZE }); return; }
+  if (m.type !== 'icon') return;
+  const c = document.createElement('canvas'); c.width = c.height = SIZE;
+  c.getContext('2d').drawImage(m.bitmap, 0, 0);
+  document.getElementById('out').textContent = 'PNG:' + c.toDataURL('image/png').split(',')[1];
+}
+function send(m) { setTimeout(() => host.handler({ data: m }), 0); }
+RENDER_WORKER_MAIN(host);
+send({ type: 'init', mode: 'bitmap', canvas: null, cssW: 2, cssH: 2, dpr: 1 });
+</script>
+</body></html>

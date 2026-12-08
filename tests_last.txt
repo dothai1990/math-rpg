@@ -1,0 +1,862 @@
+TABLE === MATH ===
+PASS evaluator self-test (parens, U+2212, x, :, comma)
+PASS evaluator flags non-integer division in grade<5
+PASS evaluator flags negative intermediate
+PASS check(): comma/dot, spaces, leading zeros, junk
+PASS check(): accepts "75%" as well as 75
+PASS target(G1) strictly increasing in d  [0.67 .. 4.82]
+PASS target(G2) strictly increasing in d  [2.66 .. 7.06]
+PASS target(G3) strictly increasing in d  [3.83 .. 10.08]
+PASS target(G4) strictly increasing in d  [5.56 .. 12.19]
+PASS target(G5) strictly increasing in d  [9.04 .. 17.47]
+TABLE mean score G1 d=0..1 by 1/7: 1.57  1.67  2.20  2.79  3.06  3.41  3.81  4.68
+PASS G1 mean score strictly increasing over d=0,1/7..1
+PASS G1 d=1 harder than d=0 (4.68 > 1.57)
+TABLE mean score G2 d=0..1 by 1/7: 2.96  3.41  3.67  4.60  5.34  5.47  6.44  6.88
+PASS G2 mean score strictly increasing over d=0,1/7..1
+PASS G2 d=1 harder than d=0 (6.88 > 2.96)
+TABLE mean score G3 d=0..1 by 1/7: 4.78  4.81  5.75  6.75  7.40  7.88  8.94  9.59
+PASS G3 mean score strictly increasing over d=0,1/7..1
+PASS G3 d=1 harder than d=0 (9.59 > 4.78)
+TABLE mean score G4 d=0..1 by 1/7: 6.95  7.42  7.88  8.76  9.43  10.28  11.00  11.53
+PASS G4 mean score strictly increasing over d=0,1/7..1
+PASS G4 d=1 harder than d=0 (11.53 > 6.95)
+TABLE mean score G5 d=0..1 by 1/7: 10.70  11.69  12.46  13.14  13.85  14.44  15.57  16.66
+PASS G5 mean score strictly increasing over d=0,1/7..1
+PASS G5 d=1 harder than d=0 (16.66 > 10.70)
+PASS G1 d=1 roughly <= G2 d=0.5 (4.68 vs 5.34; (d=4/7), tol 0.5)
+PASS G2 d=0 harder than G1 d=0
+PASS G2 d=1 roughly <= G3 d=0.5 (6.88 vs 7.40; (d=4/7), tol 0.5)
+PASS G3 d=0 harder than G2 d=0
+PASS G3 d=1 roughly <= G4 d=0.5 (9.59 vs 9.43; (d=4/7), tol 0.5)
+PASS G4 d=0 harder than G3 d=0
+PASS G4 d=1 roughly <= G5 d=0.5 (11.53 vs 13.85; (d=4/7), tol 0.5)
+PASS G5 d=0 harder than G4 d=0
+PASS G1 boss questions harder than normal at d=0.5 (3.66 > 2.82)
+PASS G2 boss questions harder than normal at d=0.5 (5.83 > 4.85)
+PASS G3 boss questions harder than normal at d=0.5 (9.37 > 7.18)
+PASS G4 boss questions harder than normal at d=0.5 (10.25 > 8.90)
+PASS G5 boss questions harder than normal at d=0.5 (14.69 > 13.15)
+PASS G1 1000 random problems valid (exact, >=0, in range, evaluator agrees)
+TABLE G1 template usage: add10:118 add20:49 add6:70 advBack:1 advGap:9 advHundred:4 advRun:3 advStep:16 advTop:39 advTwin:20 basic:95 chain10:49 chain20:51 decade:79 missing:18 missing10:106 missing10b:63 neighbor:67 sub10:60 sub20:48 tens:35
+PASS G1 every template appears (14/14)
+PASS G2 1000 random problems valid (exact, >=0, in range, evaluator agrees)
+TABLE G2 template usage: add100:131 add20:39 addsub1000:3 advBal:33 advDouble:1 advFill:42 advLadder:32 advLen:1 carry1:10 chain3:98 div2:35 div5:50 missing:15 mixed:101 mul2:75 mul5:74 nocarry1000:8 review:55 sub100:135 sub20:41 units:21
+PASS G2 every template appears (16/16)
+PASS G3 1000 random problems valid (exact, >=0, in range, evaluator agrees)
+TABLE G3 template usage: addsub10000:51 addsub100000:9 advDigits5:1 advPair:2 advPart:32 advShare:37 advTwo:17 advYears:2 div5:23 divbig:37 divtable:106 fraction:56 missing:7 mul3d:43 mul5:43 mulbig:86 mulbig4:46 multable:108 order:87 paren:68 round:33 round5:31 shape:19 time:28 units:28
+PASS G3 every template appears (19/19)
+PASS G4 1000 random problems valid (exact, >=0, in range, evaluator agrees)
+TABLE G4 template usage: addsub:121 advAddTrick:19 advAlmost:1 advConsec:1 advMul4:5 advRecur:1 advRound4:16 advSumDiff:38 advUnit4:9 distrib:33 div:30 expr:29 fracadd:24 fraceq:25 fracof:14 letter:91 mean:27 missing:6 mul1:37 mul2:24 nines:33 order:53 orderdiv:32 paren:8 pow10:49 round:39 smartadd:121 smartmul:20 sqm:20 sumdiff:37 units:37
+PASS G4 every template appears (23/23)
+PASS G5 1000 random problems valid (exact, >=0, in range, evaluator agrees)
+TABLE G5 template usage: advDist5:14 advMeanSum:2 advPct:1 advQuick5:14 advSpeed:1 advSum4:16 advTri:17 cube:21 decadd1:94 decadd2:84 decdivint:30 decmixed:24 decmuldec:70 decmulint:66 decparen:4 map:9 pctmix:7 pctof:93 pctratio:27 pctunknown:19 pow10:59 pow10div:23 read:30 shift01:42 speed:58 sumratio:19 time:32 tri:9 units1:95 units2:20
+PASS G5 every template appears (23/23)
+PASS G5 produces decimals (shown with comma)
+PASS G4 mental-math caps hold on 1500 random problems (max answer 1000000, max sig digits 7)
+PASS G4 mental-math caps hold on 1500 d=1 boss problems (max answer 950000, max sig digits 6)
+PASS G5 mental-math caps hold on 1500 random problems (max answer 9950, max sig digits 4)
+PASS G5 mental-math caps hold on 1500 d=1 boss problems (max answer 1944, max sig digits 4)
+PASS G5 has no decimal ÷ decimal template
+PASS G4 keeps a real difficulty range after the caps (target 5.56 .. 12.19)
+PASS G5 keeps a real difficulty range after the caps (target 9.04 .. 17.47)
+PASS math.js calibration table (CAL_BAKED) signature matches the sources
+PASS math.js CAL_BAKED equals a fresh recalibration
+PASS mentalRule validator self-test (17 bad texts flagged, 24 good texts accepted)
+PASS G3 mentalRule holds on 3000 problems (normal + boss, all k)
+PASS G4 mentalRule holds on 3000 problems (normal + boss, all k)
+PASS G5 mentalRule holds on 3000 problems (normal + boss, all k)
+PASS G2: reading left to right always gives the right answer (no order-of-operations traps) on 3000 problems
+PASS G2 still has simple mixed forms like 5 × 4 + 12 (278 in 3000)
+PASS unlock test table knows every template
+PASS G1 unlock order: 300 problems x k0..7 (normal + boss) never use a template from a later stage
+PASS G1 never crosses a ten (no carry / borrow over ten, k0-7)
+PASS G1 HK1 (k0-3): max number <= 10 (operands, results, answers)
+PASS G1 k0-4 stays within 20 (tens start at k5)
+PASS G1 has no x or :
+PASS G2 unlock order: 300 problems x k0..7 (normal + boss) never use a template from a later stage
+PASS G2 k0-3 contain no x or :
+PASS G2 k0-5 stay within 100
+PASS G2 never has a decimal comma
+PASS G3 unlock order: 300 problems x k0..7 (normal + boss) never use a template from a later stage
+PASS G3 k0-3 contain no number > 1000
+PASS G3 k0-5 stay within 10000
+PASS G3 k0-1 have no parentheses / mixed expressions
+PASS G4 unlock order: 300 problems x k0..7 (normal + boss) never use a template from a later stage
+PASS G4 k0-5 divide only by 1-digit numbers (2-digit divisors from k6)
+PASS G4 HK1 (k0-3) contains no x 2-digit (no product of two numbers >= 10)
+PASS G4 HK1 (k0-3) has no product with a number >= 100 (mul1/mul2 are HK2)
+PASS G4 k0-6 have no parentheses (k7)
+PASS G5 unlock order: 300 problems x k0..7 (normal + boss) never use a template from a later stage
+PASS G5 k0-1: decimals only in + / - (no x or : with a decimal)
+PASS G5 HK1 (k0-3) contains no percent
+PASS G5 HK2 (k4-7) contain percent in >= 20% of problems (relaxed from 25%: the new time / speed / volume topics share the semester) (k4 30%, k5 35%, k6 27%, k7 28%)
+PASS every topic appears at the latest 2 stages after it starts
+TABLE LONGEST question text: 48 chars: "Hình thang đáy 14 và 10 cm, cao 18 cm, S = ? cm²"
+PASS every question text is <= 44 characters (48 for the few that carry units, e.g. the trapezoid) (9600 draws, 652 over 30, longest 48 chars "Hình thang đáy 14 và 10 cm, cao 18 cm, S = ? cm²")
+PASS G1: no operand 0 or 1 from bàn2 (k1) on
+PASS G1: no a − a / x + b − b / x − b + b cancelling patterns
+PASS G1: at most one answer of 0 or 1 per 8 questions in bàn1-2, none from bàn3 on
+PASS G2-G5: no cancelling patterns either
+PASS no duplicate question within a 12-question battle (all grades, all stages)
+PASS G1 HK1 order: bàn1 sums<=6 + 7 − 3 / 3 + ? = 7 (g1.basic, formerly tách số), bàn2 add<=10, bàn3 sub + ? + a = b, bàn4 chains + ? − a = b
+PASS G1 HK2 has 2-digit ± 2-digit and số liền trước/sau ({"tens2":168,"nextprev":123})
+PASS G2 HK2: 3-digit ± has at most ONE carry / borrow (no 600 − 136), no "30 : ? = 6"
+PASS G2 HK2: >= 50% of the questions use the x2 x5 :2 :5 tables, every stage (k4 52%, k5 56%, k6 58%, k7 67%)
+PASS G2 HK2 has m/dm/cm questions ({"unit":177})
+PASS G3 HK2: at most two "± 1000" items per 12 questions
+PASS G3 HK2: 5-digit round items (45 000 − 5 000, 12 000 × 3, 48 000 : 6) from bàn3 only (160 seen)
+PASS G3: 1/4 của 36, kg/g l/ml, 123 × 3, năm/tháng, rounding, HCN/hình vuông, 5-digit round all appear
+PASS G4: no ± one-digit item, × 25 only with a multiple of 4
+PASS G3/G4: numbers >= 10 000 are written with a space ("45 000")
+PASS check() accepts "45 000", "45.000", "45000", "1.000.000" (and still "1,5")
+PASS G4: tính thuận tiện, units, chữ, tổng-hiệu, làm tròn (hàng trăm nghìn), ×÷10/100/1000, phân thức, TBC, phân phối all appear ( missing)
+PASS G5: no integer filler (91 − 70, (2 + 3) × 4) at HK1 bàn1 / HK2 bàn1
+PASS G5 extra topics generated
+PASS G5: decimal reading, units, ×0,1 / :10, triangle, time, speed, cube, tổng-tỉ, map scale all appear
+TABLE BOSS G1 HK1 (k3): mean mob 2.73 median 2.74 | mean boss 3.92 | nâng cao 94%
+PASS G1 HK1 boss: every boss question scores >= the median bàn4 mob score (0 below 2.74)
+PASS G1 HK1 boss: mean score 3.92 > bàn4 mob mean 2.73 + 0.5, and >= 90% of bosses reach the mob 85th percentile 3.25
+PASS G1 HK1 boss: >= 70% "nâng cao" templates (94%), never used for mobs (0)
+PASS G1 HK1 boss questions are valid (independent checkers)
+TABLE BOSS G1 HK2 (k7): mean mob 4.68 median 4.60 | mean boss 5.87 | nâng cao 97%
+PASS G1 HK2 boss: every boss question scores >= the median bàn4 mob score (0 below 4.60)
+PASS G1 HK2 boss: mean score 5.87 > bàn4 mob mean 4.68 + 0.5, and >= 90% of bosses reach the mob 85th percentile 5.25
+PASS G1 HK2 boss: >= 70% "nâng cao" templates (97%), never used for mobs (0)
+PASS G1 HK2 boss questions are valid (independent checkers)
+PASS G1 has 7 nâng cao templates and all of them are produced for bosses
+TABLE BOSS G2 HK1 (k3): mean mob 4.65 median 4.81 | mean boss 5.81 | nâng cao 75%
+PASS G2 HK1 boss: every boss question scores >= the median bàn4 mob score (0 below 4.81)
+PASS G2 HK1 boss: mean score 5.81 > bàn4 mob mean 4.65 + 0.5, and >= 90% of bosses reach the mob 85th percentile 5.17
+PASS G2 HK1 boss: >= 70% "nâng cao" templates (75%), never used for mobs (0)
+PASS G2 HK1 boss questions are valid (independent checkers)
+TABLE BOSS G2 HK2 (k7): mean mob 6.87 median 6.83 | mean boss 7.83 | nâng cao 96%
+PASS G2 HK2 boss: every boss question scores >= the median bàn4 mob score (0 below 6.83)
+PASS G2 HK2 boss: mean score 7.83 > bàn4 mob mean 6.87 + 0.5, and >= 90% of bosses reach the mob 85th percentile 7.44
+PASS G2 HK2 boss: >= 70% "nâng cao" templates (96%), never used for mobs (0)
+PASS G2 HK2 boss questions are valid (independent checkers)
+PASS G2 has 7 nâng cao templates and all of them are produced for bosses
+TABLE BOSS G3 HK1 (k3): mean mob 6.82 median 6.64 | mean boss 9.25 | nâng cao 74%
+PASS G3 HK1 boss: every boss question scores >= the median bàn4 mob score (0 below 6.64)
+PASS G3 HK1 boss: mean score 9.25 > bàn4 mob mean 6.82 + 0.5, and >= 90% of bosses reach the mob 85th percentile 8.02
+PASS G3 HK1 boss: >= 70% "nâng cao" templates (74%), never used for mobs (0)
+PASS G3 HK1 boss questions are valid (independent checkers)
+TABLE BOSS G3 HK2 (k7): mean mob 9.62 median 9.50 | mean boss 10.97 | nâng cao 97%
+PASS G3 HK2 boss: every boss question scores >= the median bàn4 mob score (0 below 9.50)
+PASS G3 HK2 boss: mean score 10.97 > bàn4 mob mean 9.62 + 0.5, and >= 90% of bosses reach the mob 85th percentile 10.49
+PASS G3 HK2 boss: >= 70% "nâng cao" templates (97%), never used for mobs (0)
+PASS G3 HK2 boss questions are valid (independent checkers)
+PASS G3 has 8 nâng cao templates and all of them are produced for bosses
+TABLE BOSS G4 HK1 (k3): mean mob 8.81 median 8.80 | mean boss 10.42 | nâng cao 95%
+PASS G4 HK1 boss: every boss question scores >= the median bàn4 mob score (0 below 8.80)
+PASS G4 HK1 boss: mean score 10.42 > bàn4 mob mean 8.81 + 0.5, and >= 90% of bosses reach the mob 85th percentile 9.51
+PASS G4 HK1 boss: >= 70% "nâng cao" templates (95%), never used for mobs (0)
+PASS G4 HK1 boss questions are valid (independent checkers)
+TABLE BOSS G4 HK2 (k7): mean mob 11.59 median 11.56 | mean boss 12.59 | nâng cao 96%
+PASS G4 HK2 boss: every boss question scores >= the median bàn4 mob score (0 below 11.56)
+PASS G4 HK2 boss: mean score 12.59 > bàn4 mob mean 11.59 + 0.5, and >= 90% of bosses reach the mob 85th percentile 12.21
+PASS G4 HK2 boss: >= 70% "nâng cao" templates (96%), never used for mobs (0)
+PASS G4 HK2 boss questions are valid (independent checkers)
+PASS G4 has 11 nâng cao templates and all of them are produced for bosses
+TABLE BOSS G5 HK1 (k3): mean mob 13.14 median 13.19 | mean boss 14.69 | nâng cao 95%
+PASS G5 HK1 boss: every boss question scores >= the median bàn4 mob score (0 below 13.19)
+PASS G5 HK1 boss: mean score 14.69 > bàn4 mob mean 13.14 + 0.5, and >= 90% of bosses reach the mob 85th percentile 14.02
+PASS G5 HK1 boss: >= 70% "nâng cao" templates (95%), never used for mobs (0)
+PASS G5 HK1 boss questions are valid (independent checkers)
+TABLE BOSS G5 HK2 (k7): mean mob 16.64 median 16.60 | mean boss 18.51 | nâng cao 100%
+PASS G5 HK2 boss: every boss question scores >= the median bàn4 mob score (0 below 16.60)
+PASS G5 HK2 boss: mean score 18.51 > bàn4 mob mean 16.64 + 0.5, and >= 90% of bosses reach the mob 85th percentile 17.73
+PASS G5 HK2 boss: >= 70% "nâng cao" templates (100%), never used for mobs (0)
+PASS G5 HK2 boss questions are valid (independent checkers)
+PASS G5 has 12 nâng cao templates and all of them are produced for bosses
+PASS G2: never needs precedence (at most one x or :, placed first, then + or -), mobs and bosses, all stages
+PASS G4 HK1 (mini) boss: only HK1 topics (addition properties, tổng–hiệu, round numbers, HK1 units), none of 43 × 99 + 43 / 2-digit × 2-digit
+PASS G4 HK1 boss uses its four nâng cao templates (tổng–hiệu, 4-term tính thuận tiện, round numbers, units)
+PASS G4 HK2 boss: TBC, fraction + TBC, 43 × 99 + 43 style, 125 × 8 × 7, recurrence sequence, consecutive numbers, ? : 7 + 13 = 20
+PASS per-set cap: no template more than 2 times in any 8 consecutive questions (advQuick / advLin once) - 67 stage sets checked, 23 skipped (fewer than 5 kinds available)
+PASS fractions are always reduced and proper (730 fractions seen, never n/n or 2/8)
+PASS progression: the easiest mobs of each stage are not easier than the easiest of the previous stage
+PASS specific complaints: no G4 bàn1 small +/-, no G2 bàn3 one-digit +/-, no gồm text, no repeated G5 reading / pct, no integer filler in G5 HK2
+PASS new topics appear: G2 one-carry 3-digit + 1 km − 350 m = ? m, G3 diện tích HCN/vuông, G5 hình thang / hình tròn (π = 3,14) / HHCN volume
+PASS G2 g2.carry1 has exactly one carry / borrow (356 + 27, 452 − 38)
+PASS G4-G5: no ", digit" list separator in any question (decimal comma ambiguity)
+PASS G1 inverse-step checker self-test
+PASS G1: missing-number questions never need a crossing-ten step, forward or inverse (mobs + bosses)
+PASS G1 HK1 mini boss: only 0-10 numbers, no "? + ? = 6", has the 2-step forms (3 + ? = 10 − 2)
+PASS G2 bosses: no "số chẵn/lẻ" before G4, HK1 sequences are not plain +5/+10 steps
+PASS G3 HK2 boss: no doubling sequence and no "4 chữ số khác nhau" (5-digit / area tricks instead)
+PASS G5 HK2 final boss: 100% HK2 nâng cao (8 templates seen), never a mob template, no template twice per set
+PASS no boss template name is shared across grades (45 boss templates)
+PASS bàn4 mobs (k3, k7) are not easier than the easier bàn3 mobs, every grade
+TABLE G1 same-fact repeats inside an 8-question window by stage: k0 0, k1 53, k2 0 (of 180 windows each)
+PASS G1: the same fact {a, b, a + b} (7 − 3 / 3 + ? = 7 / 3 + 4) is never repeated in an 8-question set at bàn1 / bàn3; at bàn2 (only add6 / add10 / basic left, so the per-set kind cap forces some) it stays rare (53 of 180 windows)
+PASS G1 bàn1-3: g1.basic = plain 7 − 3 = ?, 3 + ? = 7, ? + 3 = 7 in the old tách-số range (4..7), 289 drawn
+PASS no place-value composition (n chục m đơn vị / n trăm …) and no "gồm" text in 16000 draws (all grades, all stages, mobs + bosses)
+PASS every grade / stage still draws from >= 2 question kinds (pools never run empty)
+PASS geometry units: dimensions and the asked quantity carry ONE consistent unit (S → cm²/dm²/m², V → cm³/dm³/m³, P / side → cm/dm/m); problem.unit matches
+PASS unit-bearing geometry appears in g3.shape / g5.tri / g5.cube / adv families, all nine units are used, speed answers show km, km/h, giờ ({"g3.shape":107,"g3.advPerim":25,"g5.advTri":97,"g5.tri":64,"g5.cube":105,"g5.advCube":26} speed 182)
+TABLE BOSS VARIETY G1 mini boss (s=3): 716 distinct of 2000 draws | min per template 29 (g1.advTwin) | advStep:183 advTop:491 advTwin:29 advGap:144
+PASS G1 mini boss (s=3): >= 500 distinct texts in 2000 draws (716)
+PASS G1 mini boss (s=3): every boss-only template has >= 20 distinct texts in 3000 draws (min 29 g1.advTwin)
+PASS G1 mini boss (s=3): all valid (independent checkers), text <= 38 chars (48 when the question carries a unit), no ", digit" in G4-G5
+TABLE BOSS VARIETY G1 boss (s=7): 1104 distinct of 2000 draws | min per template 125 (g1.advBack) | advHundred:261 advStep:210 advBack:125 advGap:425 advRun:375
+PASS G1 boss (s=7): >= 500 distinct texts in 2000 draws (1104)
+PASS G1 boss (s=7): every boss-only template has >= 30 distinct texts in 3000 draws (min 125 g1.advBack)
+PASS G1 boss (s=7): all valid (independent checkers), text <= 38 chars (48 when the question carries a unit), no ", digit" in G4-G5
+TABLE BOSS VARIETY G2 mini boss (s=11): 1125 distinct of 2000 draws | min per template 70 (g2.advFill) | advBal:701 advFill:70 advLadder:79
+PASS G2 mini boss (s=11): >= 500 distinct texts in 2000 draws (1125)
+PASS G2 mini boss (s=11): every boss-only template has >= 30 distinct texts in 3000 draws (min 70 g2.advFill)
+PASS G2 mini boss (s=11): all valid (independent checkers), text <= 38 chars (48 when the question carries a unit), no ", digit" in G4-G5
+TABLE BOSS VARIETY G2 boss (s=15): 1455 distinct of 2000 draws | min per template 388 (g2.advDigits2) | advLen:400 advDouble:585 advTable:558 advDigits2:388
+PASS G2 boss (s=15): >= 500 distinct texts in 2000 draws (1455)
+PASS G2 boss (s=15): every boss-only template has >= 30 distinct texts in 3000 draws (min 388 g2.advDigits2)
+PASS G2 boss (s=15): all valid (independent checkers), text <= 38 chars (48 when the question carries a unit), no ", digit" in G4-G5
+TABLE BOSS VARIETY G3 mini boss (s=19): 871 distinct of 2000 draws | min per template 38 (g3.advPart) | advPart:38 advShare:55 advTwo:363
+PASS G3 mini boss (s=19): >= 500 distinct texts in 2000 draws (871)
+PASS G3 mini boss (s=19): every boss-only template has >= 30 distinct texts in 3000 draws (min 38 g3.advPart)
+PASS G3 mini boss (s=19): all valid (independent checkers), text <= 38 chars (48 when the question carries a unit), no ", digit" in G4-G5
+TABLE BOSS VARIETY G3 boss (s=23): 1378 distinct of 2000 draws | min per template 108 (g3.advPerim) | advPair:295 advDigits5:475 advPattern:433 advYears:169 advPerim:108 advTwo:329
+PASS G3 boss (s=23): >= 500 distinct texts in 2000 draws (1378)
+PASS G3 boss (s=23): every boss-only template has >= 30 distinct texts in 3000 draws (min 108 g3.advPerim)
+PASS G3 boss (s=23): all valid (independent checkers), text <= 38 chars (48 when the question carries a unit), no ", digit" in G4-G5
+TABLE BOSS VARIETY G4 mini boss (s=27): 1699 distinct of 2000 draws | min per template 292 (g4.advUnit4) | advRound4:550 advSumDiff:699 advUnit4:292 advAddTrick:706
+PASS G4 mini boss (s=27): >= 500 distinct texts in 2000 draws (1699)
+PASS G4 mini boss (s=27): every boss-only template has >= 30 distinct texts in 3000 draws (min 292 g4.advUnit4)
+PASS G4 mini boss (s=27): all valid (independent checkers), text <= 38 chars (48 when the question carries a unit), no ", digit" in G4-G5
+TABLE BOSS VARIETY G4 boss (s=31): 1478 distinct of 2000 draws | min per template 85 (g4.advConsec) | advAvg:449 advRecur:465 advFracAvg:257 advAlmost:186 advMul4:384 advConsec:85 advRound4:49 advDivStep:85 advUnit4:5
+PASS G4 boss (s=31): >= 500 distinct texts in 2000 draws (1478)
+PASS G4 boss (s=31): every boss-only template has >= 30 distinct texts in 3000 draws (min 85 g4.advConsec)
+PASS G4 boss (s=31): all valid (independent checkers), text <= 38 chars (48 when the question carries a unit), no ", digit" in G4-G5
+TABLE BOSS VARIETY G5 mini boss (s=35): 1353 distinct of 2000 draws | min per template 185 (g5.advSum4) | advDist5:662 advSum4:185 advTri:239 advQuick5:591
+PASS G5 mini boss (s=35): >= 500 distinct texts in 2000 draws (1353)
+PASS G5 mini boss (s=35): every boss-only template has >= 30 distinct texts in 3000 draws (min 185 g5.advSum4)
+PASS G5 mini boss (s=35): all valid (independent checkers), text <= 38 chars (48 when the question carries a unit), no ", digit" in G4-G5
+TABLE BOSS VARIETY G5 boss (s=39): 979 distinct of 2000 draws | min per template 51 (g5.advUndo5) | advPct:60 advUpDown:360 advSpeed:146 advMeanSum:113 advMeet:80 advDiff:225 advCube:211 advUndo5:51
+PASS G5 boss (s=39): >= 500 distinct texts in 2000 draws (979)
+PASS G5 boss (s=39): every boss-only template has >= 30 distinct texts in 3000 draws (min 51 g5.advUndo5)
+PASS G5 boss (s=39): all valid (independent checkers), text <= 38 chars (48 when the question carries a unit), no ", digit" in G4-G5
+PASS G1 boss (HK2): numbers <= 100 and every sequence step stays within 10 or two-digit without carry / borrow
+PASS G2 bosses (HK1 + HK2): no precedence (a x or : comes first, at most one other operator)
+PASS v4 checkers self-test (middle-hole sequences, brute-force digit puzzles)
+TABLE SEEN-MEMORY s=3: 0 of 120 questions repeated over 10 replays
+TABLE SEEN-MEMORY s=7: 0 of 120 questions repeated over 10 replays
+TABLE SEEN-MEMORY s=11: 0 of 120 questions repeated over 10 replays
+TABLE SEEN-MEMORY s=15: 0 of 120 questions repeated over 10 replays
+TABLE SEEN-MEMORY s=19: 0 of 120 questions repeated over 10 replays
+TABLE SEEN-MEMORY s=23: 0 of 120 questions repeated over 10 replays
+TABLE SEEN-MEMORY s=27: 0 of 120 questions repeated over 10 replays
+TABLE SEEN-MEMORY s=31: 0 of 120 questions repeated over 10 replays
+TABLE SEEN-MEMORY s=35: 0 of 120 questions repeated over 10 replays
+TABLE SEEN-MEMORY s=39: 0 of 120 questions repeated over 10 replays
+PASS cross-session memory: 10 replays of any boss fight repeat < 10% of the questions (worst 0% at s=0, overall 0%)
+PASS opts.seen (Array of texts, Set, array of {text}) is always avoided while other candidates exist (0/0/0 repeats in 3 x 300 draws)
+PASS opts.seen covering every possible question still returns a valid question (falls back to a seen one)
+TABLE diversity G1  d=0: 40% (no-recent 41%)   d=0.5: 97% (no-recent 98%)   d=1: 99% (no-recent 100%)
+TABLE diversity G2  d=0: 94% (no-recent 98%)   d=0.5: 100% (no-recent 100%)   d=1: 88% (no-recent 99%)
+TABLE diversity G3  d=0: 97% (no-recent 97%)   d=0.5: 100% (no-recent 100%)   d=1: 100% (no-recent 100%)
+TABLE diversity G4  d=0: 82% (no-recent 100%)   d=0.5: 100% (no-recent 100%)   d=1: 100% (no-recent 100%)
+TABLE diversity G5  d=0: 100% (no-recent 100%)   d=0.5: 100% (no-recent 100%)   d=1: 100% (no-recent 100%)
+PASS diversity >= 70% distinct per 100 samples (worst 82% at G4 d=0)
+PASS diversity G1 d=0 (bàn1 has only ~35 possible questions): >= 25 distinct in 100 draws (40); no repeats inside a 12-question battle are tested separately
+PASS recent[] texts are avoided (0 repeats in 200)
+TABLE SAMPLES G1 k0 | 2 + ? = 4   [? = 2] | 7 − 4 = 3 | 7 − 3 = 4
+TABLE SAMPLES G1 k1 | 5 + 3 = 8 | 7 + 2 = 9 | 3 + 4 = 7
+TABLE SAMPLES G1 k2 | 2 + ? = 8   [? = 6] | ? + 2 = 4   [? = 2] | ? + 4 = 10   [? = 6]
+TABLE SAMPLES G1 k3 | 7 − 6 + 2 = 3 | 4 − 3 + 4 = 5 | ? − 4 = 4   [? = 8]
+TABLE SAMPLES G1 k4 | 4 + 3 + 3 = 10 | 16 − 4 = 12 | 4 − 3 + 2 = 3
+TABLE SAMPLES G1 k5 | 40 − 10 = 30 | 8 + 2 − 3 = 7 | 9 − 6 = 3
+TABLE SAMPLES G1 k6 | 40 + 50 = 90 | 52 + 36 = 88 | Số liền trước của 36 là ?   [? = 35]
+TABLE SAMPLES G1 k7 | ? + 4 = 7   [? = 3] | ? + 2 = 7   [? = 5] | Số liền trước của 80 là ?   [? = 79]
+TABLE SAMPLES BOSS G1 k3 | ? + ? = 8, hai số bằng nhau   [? = 4] | Hai số bằng nhau, tổng 6. Số đó = ?   [? = 3] | Số nằm giữa 6 và 8 = 7 | Số bé nhất trong 8, 10, 5 là ?   [? = 5] | ? + 2 = 9 − 3   [? = 4]
+TABLE SAMPLES BOSS G1 k7 | 44 + ? + 3 = 49   [? = 2] | 2 chữ số có tổng 7. Số bé nhất = ?   [? = 16] | Dãy 41, ?, 61, 71, 81   [? = 51] | 2 chữ số có tổng 6. Số lớn nhất = ?   [? = 60] | 73 + ? + 3 = 78   [? = 2]
+TABLE SAMPLES G2 k0 | 14 − 8 = 6 | 9 + 8 = 17 | 12 − 5 = 7
+TABLE SAMPLES G2 k1 | 7 + 7 = 14 | 13 + 19 = 32 | 27 + 49 = 76
+TABLE SAMPLES G2 k2 | 19 + 27 = 46 | 32 − 18 = 14 | 92 − 78 = 14
+TABLE SAMPLES G2 k3 | 81 − 17 = 64 | 35 + 24 − 21 = 38 | 73 + 11 + 8 = 92
+TABLE SAMPLES G2 k4 | 15 : 5 = 3 | 18 : 2 = 9 | 8 : 2 = 4
+TABLE SAMPLES G2 k5 | 6 × 2 = 12 | 10 × 5 = 50 | 3 × 2 = 6
+TABLE SAMPLES G2 k6 | 4 × 2 = 8 | 7 × 5 + 39 = 74 | 35 : 5 + 50 = 57
+TABLE SAMPLES G2 k7 | 30 : 5 − 1 = 5 | 30 : 5 = 6 | 5 × 6 − 17 = 13
+TABLE SAMPLES BOSS G2 k3 | 44 − 38 + 19 = 25 | Dãy 8, 13, 19, 26, ?   [? = 34] | 85 + ? = 100   [? = 15] | ? + 30 = 69 − 5   [? = 34] | Dãy 99, 91, 83, ?   [? = 75]
+TABLE SAMPLES BOSS G2 k7 | 7 m − 4 m 5 cm = ? cm   [? = 295] | Dãy 4, 8, 16, ?, 64   [? = 32] | Số bé nhất có 3 chữ số + 456 = 556 | Số 3 chữ số bé nhất, hàng đơn vị là 4 = 104 | 5 × 3 − 10 = ?   [? = 5]
+TABLE SAMPLES G3 k0 | 3 × 9 = 27 | 18 : 6 = 3 | 3 × 5 = 15
+TABLE SAMPLES G3 k1 | 2 × 6 = 12 | 36 : 9 = 4 | 7 × 6 = 42
+TABLE SAMPLES G3 k2 | 25 : 5 = 5 | 40 : 8 = 5 | 6 : 3 = 2
+TABLE SAMPLES G3 k3 | 10 : 2 − 1 = 4 | 100 : 5 = 20 | 9 − 15 : 5 = 6
+TABLE SAMPLES G3 k4 | 8000 − 5300 = 2700 | 6000 − 5800 = 200 | (47 + 3) × 2 = 100
+TABLE SAMPLES G3 k5 | 6 + 8 × 5 = 46 | 100 × 7 = 700 | Làm tròn 3329 đến hàng trăm = 3300
+TABLE SAMPLES G3 k6 | 4000 − 700 − 700 = 2600 | 300 − 6 × 4 = 276 | 5 × 7 + 100 = 135
+TABLE SAMPLES G3 k7 | 500 − 7 × 4 = 472 | 2 × 8 + 600 = 616 | 500 : ? = 100   [? = 5]
+TABLE SAMPLES BOSS G3 k3 | 1/3 của 1/7 của 42 = 2 | 1/2 của 1/6 của 48 = 4 | 8 × 8 + 8 × 2 = 80 | 6 × 4 + 6 × 6 = 60 | (18 + 6) : 8 = 3
+TABLE SAMPLES BOSS G3 k7 | HCN S = 12 cm², rộng 3 cm. P = ? cm   [? = 14] | ? × 4 − 3 = 37   [? = 10] | Dãy 54, 63, 74, 87, ?   [? = 102] | Dãy 121, 145, 138, 162, ?, 179   [? = 155] | Hình vuông S = 36 cm², cạnh = ? cm   [? = 6]
+TABLE SAMPLES G4 k0 | 52 000 − 1 000 = 51000 | 10 000 − 100 = 9900 | 50 000 − 30 000 = 20000
+TABLE SAMPLES G4 k1 | a + 60 với a = 80 = 140 | 10 000 − 1 = 9999 | 540 − 40 − 60 = 440
+TABLE SAMPLES G4 k2 | 2 000 + 9 000 = 11000 | 7 thế kỉ − 12 năm = ? năm   [? = 688] | 200 000 + 3 000 = 203000
+TABLE SAMPLES G4 k3 | 100 000 − 1 = 99999 | a : 6 với a = 240 = 40 | 7 thế kỉ − 71 năm = ? năm   [? = 629]
+TABLE SAMPLES G4 k4 | 1/11 + 3/11 = ?/11   [? = 4] | Làm tròn 275 501 đến hàng nghìn = 276000 | Tổng 110, hiệu 80. Số bé = ?   [? = 15]
+TABLE SAMPLES G4 k5 | 50 × 50 = 2500 | 330 : 5 + 800 = 866 | 26 × 13 − 26 × 3 = 260
+TABLE SAMPLES G4 k6 | 900 : 50 + 80 = 98 | 71 × 5 + 71 × 5 = 710 | 600 : 30 = 20
+TABLE SAMPLES G4 k7 | 250 × 4 × 4 = 4000 | (416 − 300) × 3 = 348 | 720 : 30 + 60 = 84
+TABLE SAMPLES BOSS G4 k3 | Tổng 630, hiệu 490. Số bé = ?   [? = 70] | Tổng 150, hiệu 100. Số lớn = ?   [? = 125] | 14 + 86 + 56 + 44 = 200 | 65 + 35 + 55 + 45 = 200 | 250 000 + 500 000 − 600 000 = 150000
+TABLE SAMPLES BOSS G4 k7 | 3 số liên tiếp có tổng 72. Số lớn?   [? = 25] | 52 × 25 = 1300 | ? : 4 + 40 = 69   [? = 116] | 25 × 80 = 2000 | 5 số liên tiếp có tổng 215. Số lớn?   [? = 45]
+TABLE SAMPLES G5 k0 | 1,8 + 9,7 = 11,5 | 4,5 m + 64 cm = ? cm   [? = 514] | 3/10 = ?   [? = 0,3]
+TABLE SAMPLES G5 k1 | 43,9 − 35,2 = 8,7 | 32,4 − 29,4 = 3 | 7,16 + 1,14 = 8,3
+TABLE SAMPLES G5 k2 | 50 × 0,7 = 35 | 6,41 + 5,93 = 12,34 | 7,5 km + 250 m = ? m   [? = 7750]
+TABLE SAMPLES G5 k3 | 0,9 × 1000 = 900 | 975 : 10 = 97,5 | 3 × 6,2 = 18,6
+TABLE SAMPLES G5 k4 | 20% của 500 = ?   [? = 100] | 10% của 50 = ?   [? = 5] | 40% của 30 = ?   [? = 12]
+TABLE SAMPLES G5 k5 | 10% của 90 = ?   [? = 9] | s = 220 km, t = 4 giờ, v = ? km/h   [? = 55] | v = 65 km/h, t = 6 giờ, s = ? km   [? = 390]
+TABLE SAMPLES G5 k6 | Tổng 22, bé = 4/7 lớn. Số bé = ?   [? = 8] | HHCN dài 8 m rộng 7 m cao 2 m, V = ? m³   [? = 112] | 60 là ?% của 200   [? = 30]
+TABLE SAMPLES G5 k7 | 100 − (25% của 100) = ?   [? = 75] | Lập phương cạnh 8 dm, V = ? dm³   [? = 512] | (2,07 + 1,37) : 2 = 1,72
+TABLE SAMPLES BOSS G5 k3 | 1,9 + 3,3 + 4,7 + 6,1 = 16 | 0,9 + 2,1 + 3,3 + 4,5 = 10,8 | 4,3 × 3,5 + 4,3 × 6,5 = 43 | 7,1 × 6,6 + 7,1 × 3,4 = 71 | 2 × 3 × 50 = 300
+TABLE SAMPLES BOSS G5 k7 | HHCN 3 × 5 × 2 dm, cạnh gấp đôi. V = ? dm³   [? = 240] | Ngược chiều 40; 80 km/h, 360 km. Gặp sau ? giờ   [? = 3] | v = 64 km/h, 1,5 giờ, s = ? km   [? = 96] | 10% của 10% của 200 = 2 | Giá 580, giảm 50% rồi tăng 10% = ?   [? = 319]
+TABLE ANSWERTIME (v3 fixed limit): gap 0 -> 40 s | gap 1 -> 38 s | gap 3 -> 34 s | gap 5 -> 30 s | gap 8 -> 24 s | gap 12 -> 16 s | gap 20 -> 16 s
+PASS G3 table validator self-test: catches 14 hard items, passes 14 table items
+PASS G5 trick validator self-test: 32 × 0,35 × 20 rejected, 4,7 × 25 × 4 / 0,25 × 7 × 4 accepted
+PASS G3 TIMES TABLES ONLY: all 48000 questions (mob + boss, k0..7, 3000 draws each) have only table-fact / round x 1 digit multiplications (27 templates seen)
+PASS G3 HK2 "nhân nhẩm số tròn" still appears (round x 1 digit 331, table fact in a 2-step expression 638)
+TABLE SAMPLES G3 mob HK1: 1/3 của 15 = ?  |  20 × 4  |  10 × 3  |  8 + 3 × 9   ## mob HK2: 5 × 9 + 300  |  16 000 : 8  |  Làm tròn 7439 đến hàng nghìn  |  2000 + 900 + 500   ## mini boss: 6 × 8 + 6 × 2  |  1/4 của 1/4 của 32  |  2 × 7 + 2 × 3  |  1/4 của 1/9 của 72   ## boss: Hình vuông P = 20 cm, S = ? cm²  |  Dãy 35, 28, 21, 14, ?  |  Dãy 6650, 6657, ?, 6671, 6678  |  Số 4 chữ số bé nhất, hàng chục là 4   ## G5 boss tricks: 2,5 × 8 × 40  |  29 × 2,5 × 4  |  6,6 × 5,4 + 6,6 × 4,6  |  50 × 2 × 4,8
+PASS G5 TRICK PRODUCTS: nice pair (1/10/100/1000), other factor <= 2 sig digits, answer <= 3, a × b + a × c with b + c = 10 and a <= 2 sig digits (721 products [595 distinct], 715 distributive, 6000 boss questions drawn)
+TABLE === BALANCE ===
+PASS stageInfo(0)
+PASS stageInfo(3) is mini boss
+PASS stageInfo(7) is main boss
+PASS stageInfo(39), stageInfo(20)
+PASS stageIndex
+PASS expectedLevel ramps per world 1->10->20->30->40->50, max level 50 (1,9,10,19,20,29,30,39,40,49)
+PASS player(L) v4.2: hp = round(50 * 2.5^((L-1)/10)), atk = round(4 * 2.5^((L-1)/10)); odd levels clamp to 1..50 (L50: 4455 HP / 356 atk)
+PASS player atk and HP grow x2.5 across every 10 levels (L1->11, 11->21, 21->31, 31->41, 40->50: atk ratios 2.50, 2.50, 2.52, 2.48, 2.49) and never shrink
+PASS worldReq(w) = 1, 10, 20, 30, 40
+PASS old / odd saves clamp: >50 -> 50, junk -> 1
+PASS xpToNext = 15 + 10L
+PASS monster HP grows from world to world (same position)
+PASS boss > mini > mob in HP and ATK
+PASS def = 5 + s (a PERCENT: damage = atk x 100/(100+def), so it is scale-free and is not multiplied by M(w); max 44)
+PASS difficultyFor
+PASS speedMult thresholds + labels (no limit = old 15 s scale)
+PASS speedMult(sec, limit) is relative to the limit: <=20% x1.6, <=40% x1.3, <=67% x1.0, else x0.75
+PASS comboBonus 0, .1, .2, .3
+PASS rng(seed) deterministic mulberry32
+PASS damageToEnemy formula + min 1 (26)
+PASS resolveWrong distribution 40/30/22/8 (40%/29%/23%/8%)
+PASS enemyDamage scales with takenMult
+PASS xpReward rubber band (x2 behind, x0.5 ahead)
+PASS speedXpMult: Sieu toc 1.5, Nhanh 1.25, Tot 1.0, Cham 0.9, wrong 0.9 (1.5,1.25,1,0.9,0.9,0.9)
+PASS xpReward(s, kind, level, speedAvg) multiplies the fight XP by the average speed tier
+PASS weapon hits-to-kill on the base mob HP mobHp(s), for every s and rarity, within +-0.5 of 4.5 / 3.75 / 3.0 / 2.25 / 1.5 (Normal..Legend; the real mob has x1.35 HP = about these hits at the typical x1.3 speed bonus)
+PASS v4.2 (replaces "~7 hits without a weapon"): unarmed hits-to-kill is >= 5.5 at every s (the weapon, not the level, carries the power; it grows with the world)
+PASS weapon ATK strictly increases with rarity (every s)
+TABLE weaponAtk by rarity 0..4 -> S0:2/3/4/7/13  S12:28/36/49/70/112  S25:715/871/1104/1493/2271  S39:6635/8027/10115/13594/20554
+PASS v4.2 cross-world: Legend of world w last stage (s = 8w-1) hits the first mob of world w+1 in 3.75 +-0.5 hits, like that stage Magic, w = 1..4
+PASS v4.2 in-world aging: a Legend from k=0 hits the k=7 mob of its world in 2.25..3.0 hits (about an Epic / Rare of that stage)
+PASS monster HP is strictly increasing over s = 0..39 (mob, mini and boss; across world borders too; the stage-39 boss is checked below)
+PASS v4.4: the stage-39 boss (Lỗi 404, then Thầy Cú with the same stats) has finalBossHp = 0.8 of the boss HP and is still the strongest monster of the game (91346 HP vs W4 boss 24376)
+PASS inside a world monster HP grows ~x1.095 per stage (stage 8 = 1.91 x stage 1)
+PASS world border: effective HP (HP x (100+def)/100) of the first mob = 2.5 x the last stage (M(w) = 2.5^(w-1) ladder): 2.50, 2.50, 2.50, 2.50
+PASS enemy damage per wrong answer = player max HP at the expected level / 12 (mob, CFG.dmgDiv) at every s, so survivable mistakes are the same in every world
+PASS no damage <= 0 and all integers: damageToEnemy >= 1 for every s, rarity and multiplier (0.25 .. 2.08), weaponAtk >= 1, enemyDamage >= 1 (max player hit seen 33024 at S39 r4 x2.08)
+PASS display numbers stay integers and <= 99 999 (mob / mini / boss HP, atk, def, xp, weapon atk, player stats, enemy hits, player hits: max player hit 33024, W5 boss HP 91346)
+PASS damage formula atk x 100/(100+def) works at tiny and at large numbers (min 1)
+TABLE v4.2 example table (weapon atk Normal/Legend, mob HP, mob def): S0: N 2 L 13 HP 32 def 5 | S7: N 3 L 26 HP 61 def 12 | S8: N 19 L 75 HP 151 def 13 | S15: N 36 L 149 HP 286 def 20 | S39: N 6635 L 20554 HP 29361 def 44
+TABLE v4.2 unarmed hits at the expected level: S0 6.3, S7 6.3, S8 14.1, S15 12.1, S16 27.6, S24 55.7, S32 110.4, S39 96.4
+PASS v4.4: mob / mini / boss HP = 1.35 / 3.8 / 5.25 x the base mob HP (was 1 / 2.9 / 3.75: mob ~3, mini ~5-8, boss ~8-11 correct answers) (217/612/845)
+PASS makeWeapon shape: id, s, type, rarity, atk, name without a rarity adjective (Thước Kẻ Sấm Sét)
+PASS makeWeapon ids are unique, s kept, names never carry the old Vietnamese rarity adjectives
+PASS RARITY: 5 entries {name, color, chance, fuseMult}
+PASS MAX_WEAPONS = 20
+PASS migrateRarity: old 0,1,2,3 -> 0,1,3,4
+PASS dropSpeedMult = clamp(1.5 - avgFrac, 0.9, 1.5)
+PASS estimateStage(weapon) finds a stage with the same weaponAtk for every (s, rarity)
+PASS rollRarity(rng, mult) empirical rates within 1% of theory for mult 1 / 1.5 / 0.9 / 3 (100k rolls each; cap 95% applies at x3)
+TABLE MOB DROP expected at speedMult 0.9/1.0: none 10.0%, Normal 35.0%, Magic 27.0%, Rare 17.0%, Epic 6.0%, Legend 5.0%
+TABLE MOB DROP expected at speedMult 1.25: none 7.0%, Normal 30.5%, Magic 27.5%, Rare 19.5%, Epic 8.0%, Legend 7.5%
+TABLE MOB DROP expected at speedMult 1.5: none 4.0%, Normal 26.0%, Magic 28.0%, Rare 22.0%, Epic 10.0%, Legend 10.0%
+PASS rollRarity helper extremes: nothing / Legend / mult 0 / default mult
+PASS mobDropTable(speedMult): rows 10/35/27/17/6/5 at <=1.0 and 4/26/28/22/10/10 at >=1.5, linear in between, sums to 100
+TABLE MOB DROP measured at speedMult 0.9 (100k): Normal 35.0%, Magic 26.8%, Rare 17.0%, Epic 6.1%, Legend 5.1%, no weapon 10.1%, Legend share of weapons 5.7%
+TABLE MOB DROP measured at speedMult 1 (100k): Normal 35.0%, Magic 26.8%, Rare 17.0%, Epic 6.1%, Legend 5.1%, no weapon 10.1%, Legend share of weapons 5.7%
+TABLE MOB DROP measured at speedMult 1.25 (100k): Normal 30.4%, Magic 27.3%, Rare 19.6%, Epic 8.0%, Legend 7.6%, no weapon 7.0%, Legend share of weapons 8.2%
+TABLE MOB DROP measured at speedMult 1.5 (100k): Normal 25.9%, Magic 28.1%, Rare 21.7%, Epic 10.1%, Legend 10.1%, no weapon 4.1%, Legend share of weapons 10.5%
+PASS mob drops match the table at speedMult 0.9 / 1.0 / 1.25 / 1.5 within 1% (incl. none), potion 20%, weapon.s = drop stage
+PASS Legend is 5%..10% of mob drops at speedMult 0.9, 1.0, 1.25 and 1.5 (+-0.5% sampling margin; per defeated mob, "no weapon" included)
+PASS a higher speedMult gives more Legends and more weapons; below 1.0 it is the same as 1.0
+PASS mini drops: always a weapon, at least Magic (rarity 1..4), no potion
+PASS boss drops: always a weapon, at least Rare (rarity 2..4), no potion
+PASS floors convert "none"/lower into the floor rarity (mini Magic 62+10 = 72%, boss Rare 10+35+27+17 = 89% at x1.0) and Legend stays 5%..10% (mini 5% boss 5%)
+TABLE FUSE 2xNormal (q 0.08): fail 50.2%; given success Normal 38.9%, Magic 29.4%, Rare 18.1%, Epic 8.6%, Legend 5.0%
+TABLE FUSE 3xNormal (q 0.12): fail 50.2%; given success Normal 36.6%, Magic 29.4%, Rare 18.4%, Epic 9.9%, Legend 5.7%
+TABLE FUSE 5xNormal (q 0.20): fail 50.3%; given success Normal 35.1%, Magic 29.2%, Rare 19.3%, Epic 10.3%, Legend 6.1%
+TABLE FUSE 3xLegend (q 0.60): fail 50.0%; given success Normal 24.9%, Magic 26.9%, Rare 25.1%, Epic 15.6%, Legend 7.5%
+TABLE FUSE 5xLegend (q 1.00): fail 50.1%; given success Normal 15.1%, Magic 24.8%, Rare 30.2%, Epic 20.1%, Legend 9.8%
+TABLE FUSE 10xNormal (q 0.40): fail 49.9%; given success Normal 30.0%, Magic 28.0%, Rare 22.4%, Epic 12.7%, Legend 7.0%
+TABLE FUSE 13xNormal (q 0.52): fail 50.0%; given success Normal 27.1%, Magic 27.0%, Rare 24.2%, Epic 13.8%, Legend 7.9%
+TABLE FUSE 19xLegend (q 1.00): fail 50.0%; given success Normal 14.6%, Magic 25.8%, Rare 30.2%, Epic 19.4%, Legend 9.9%
+PASS fuse invariants: inputs not modified (the caller consumes them), failed -> weapon null, success -> rarity 0..4, stage = max input s, q as specified
+PASS fuse: fail rate 50% +-1%; given success the rarity follows the q-interpolated table and Legend is 5%..10% (2xNormal .. 5xLegend, and 10xNormal, 13xNormal, 19xLegend with no input limit)
+PASS full-Legend fusion can still give a Normal (15% of successes); more / better inputs shift towards higher rarities
+PASS fuse: first roll < 0.5 fails (weapon null, failed true), otherwise a weapon; q = 0.6 for 3 Legends
+PASS fuse v4.5: the 50% branch is a quiz (quiz true, no weapon); fuseReward gives the success-table weapon at max(input s, reached stage) with no fail roll
+PASS fuse needs at least 2 inputs (otherwise {weapon:null, failed:false, invalid:true})
+PASS fuse: no upper limit on the inputs (6, 7, 13, 19 all fuse; the 50% fail roll still decides)
+PASS fuse table: q = sum(rarity+1)/25 (13 Normals 0.52) and saturates at 1 (5 Legends, 7 Epics, 19 Legends all use the best row: Legend 10% of successes), so many items never exceed it
+PASS fuse with 19 inputs: stage = max input s, a high second roll gives the Legend row end
+PASS fuse stage = max of inputs; an input without s is estimated from its atk and rarity (25)
+PASS chest: potion 50% / weapon 50% with weights [36,28,18,8,6]; Legend is 7% of weapon chests
+PASS mobCount 2..3 (exactly 2 on mini/boss stages)
+PASS stars() old scale (>1 = seconds on 15 s)
+PASS stars(correct, total, avgFraction): 3 = >=90% and avg <= 50% of the limit, 2 = >=70%, else 1
+PASS recLevel(s): starts at 1, non-decreasing, <= expectedLevel, first stage of W2..W5 = 10/20/30/40 (1,8,10,18,20,28,30,38,40,48)
+PASS underLevel: gap, dmgMult = 1+gap
+PASS underLevel: limit = max(16, 40 - 2*gap), timePenalty = 40 - limit
+PASS answerTime = 40 s for an equation (any grade); max(16, 40 - 2*gap)
+PASS v4.4: a grade 4-5 WORD problem (problem.word, or MathGen.isWord(text) without the flag) gets 60 s, max(16, 60 - 2*gap); grades 1-3 and equations keep 40 s
+PASS v4.4 word-problem test: sentences (Tổng/hiệu, Tam giác, Làm tròn, TBC, Ngược chiều, Giảm %) are word problems; equations, "của"/"với"/"là" forms, s/v/t formulas and unit sums are not; generate() sets problem.word (41/400 G4-5 draws are word problems)
+PASS enemyDamage does not apply the under-level multiplier
+PASS catchUpLevel = gate level of the world (1,10,20,30,40)
+TABLE === SIMULATION ===
+SIM --- typical kid (80% right, median 10 s, replays only to meet a world gate): 300 full runs of 40 stages ---
+SIM typical W1: stageWin 100% | rounds mob 3.7 mini 7.5 boss 9.4 | fightWin mob 100% mini 100% boss 100% | avg lvl 4.9 (exp 5.0) | HPleft 97% | timeouts 0% | underLevel 0% | speed bonus +24% XP | END-OF-WORLD level 10.2 vs need 10 (2% of runs need a replay, 0% need 2+, avg gate replays 0.0) | replays/run in this world (gap + gate) 0.0 | stuck 0 | EFFECTIVE LEGEND at stage start 0% (>=80% of it: 29%) | avg dropSpeedMult 1.12 | equipped at stage start (none/N/M/R/E/L) 13%/1%/5%/17%/18%/46%
+SIM typical W2: stageWin 100% | rounds mob 3.6 mini 7.6 boss 9.7 | fightWin mob 100% mini 100% boss 100% | avg lvl 14.9 (exp 14.5) | HPleft 98% | timeouts 0% | underLevel 0% | speed bonus +23% XP | END-OF-WORLD level 20.8 vs need 20 (0% of runs need a replay, 0% need 2+, avg gate replays 0.0) | replays/run in this world (gap + gate) 0.0 | stuck 0 | EFFECTIVE LEGEND at stage start 0% (>=80% of it: 28%) | avg dropSpeedMult 1.12 | equipped at stage start (none/N/M/R/E/L) 0%/1%/4%/17%/22%/57%
+SIM typical W3: stageWin 100% | rounds mob 3.8 mini 7.8 boss 9.9 | fightWin mob 100% mini 100% boss 100% | avg lvl 25.4 (exp 24.5) | HPleft 98% | timeouts 0% | underLevel 0% | speed bonus +24% XP | END-OF-WORLD level 31.2 vs need 30 (1% of runs need a replay, 0% need 2+, avg gate replays 0.0) | replays/run in this world (gap + gate) 0.0 | stuck 0 | EFFECTIVE LEGEND at stage start 0% (>=80% of it: 27%) | avg dropSpeedMult 1.12 | equipped at stage start (none/N/M/R/E/L) 0%/0%/5%/18%/24%/53%
+SIM typical W4: stageWin 100% | rounds mob 3.8 mini 8.0 boss 10.1 | fightWin mob 100% mini 100% boss 100% | avg lvl 35.7 (exp 34.5) | HPleft 98% | timeouts 0% | underLevel 0% | speed bonus +23% XP | END-OF-WORLD level 41.5 vs need 40 (0% of runs need a replay, 0% need 2+, avg gate replays 0.0) | replays/run in this world (gap + gate) 0.0 | stuck 0 | EFFECTIVE LEGEND at stage start 0% (>=80% of it: 27%) | avg dropSpeedMult 1.12 | equipped at stage start (none/N/M/R/E/L) 0%/1%/4%/17%/24%/54%
+SIM typical W5: stageWin 100% | rounds mob 3.8 mini 7.7 boss 8.3 | fightWin mob 100% mini 100% boss 100% | avg lvl 45.8 (exp 44.5) | HPleft 95% | timeouts 0% | underLevel 0% | speed bonus +23% XP | replays/run in this world (gap + gate) 0.0 | stuck 0 | EFFECTIVE LEGEND at stage start 0% (>=80% of it: 27%) | avg dropSpeedMult 1.12 | equipped at stage start (none/N/M/R/E/L) 0%/1%/5%/17%/22%/55%
+SIM typical ALL: timeouts 0% of 132579 questions | stageWin 100% mob 3.7 mini 7.7 boss 9.5 | underLevel stage-starts 0% (avg gap 1.0) | replays per run 0.0 | final level 50.0 | stuckRuns 0/300
+SIM --- struggling kid (60% right, median 18 s, replays when under-level or gated): 300 full runs of 40 stages ---
+SIM struggling W1: stageWin 95% | rounds mob 5.7 mini 12.2 boss 14.2 | fightWin mob 100% mini 88% boss 85% | avg lvl 4.6 (exp 5.0) | HPleft 87% | timeouts 2% | underLevel 0% | speed bonus +3% XP | END-OF-WORLD level 9.5 vs need 10 (50% of runs need a replay, 4% need 2+, avg gate replays 0.5) | replays/run in this world (gap + gate) 0.5 | stuck 0 | EFFECTIVE LEGEND at stage start 0% (>=80% of it: 25%) | avg dropSpeedMult 0.93 | equipped at stage start (none/N/M/R/E/L) 13%/0%/3%/18%/24%/42%
+SIM struggling W2: stageWin 95% | rounds mob 5.8 mini 12.5 boss 15.1 | fightWin mob 100% mini 91% boss 82% | avg lvl 14.3 (exp 14.5) | HPleft 89% | timeouts 2% | underLevel 0% | speed bonus +3% XP | END-OF-WORLD level 19.8 vs need 20 (25% of runs need a replay, 1% need 2+, avg gate replays 0.3) | replays/run in this world (gap + gate) 0.9 | stuck 0 | EFFECTIVE LEGEND at stage start 0% (>=80% of it: 23%) | avg dropSpeedMult 0.93 | equipped at stage start (none/N/M/R/E/L) 0%/0%/5%/19%/24%/52%
+SIM struggling W3: stageWin 95% | rounds mob 5.9 mini 12.6 boss 15.5 | fightWin mob 100% mini 89% boss 83% | avg lvl 24.4 (exp 24.5) | HPleft 89% | timeouts 2% | underLevel 0% | speed bonus +3% XP | END-OF-WORLD level 29.8 vs need 30 (25% of runs need a replay, 1% need 2+, avg gate replays 0.3) | replays/run in this world (gap + gate) 0.6 | stuck 0 | EFFECTIVE LEGEND at stage start 0% (>=80% of it: 23%) | avg dropSpeedMult 0.93 | equipped at stage start (none/N/M/R/E/L) 0%/1%/5%/19%/26%/49%
+SIM struggling W4: stageWin 95% | rounds mob 5.9 mini 12.4 boss 15.4 | fightWin mob 100% mini 91% boss 82% | avg lvl 34.4 (exp 34.5) | HPleft 90% | timeouts 2% | underLevel 0% | speed bonus +3% XP | END-OF-WORLD level 39.9 vs need 40 (23% of runs need a replay, 2% need 2+, avg gate replays 0.2) | replays/run in this world (gap + gate) 0.6 | stuck 0 | EFFECTIVE LEGEND at stage start 0% (>=80% of it: 25%) | avg dropSpeedMult 0.93 | equipped at stage start (none/N/M/R/E/L) 0%/1%/5%/19%/23%/53%
+SIM struggling W5: stageWin 97% | rounds mob 6.0 mini 12.6 boss 12.9 | fightWin mob 100% mini 92% boss 87% | avg lvl 44.5 (exp 44.5) | HPleft 89% | timeouts 2% | underLevel 0% | speed bonus +3% XP | replays/run in this world (gap + gate) 0.5 | stuck 0 | EFFECTIVE LEGEND at stage start 0% (>=80% of it: 24%) | avg dropSpeedMult 0.93 | equipped at stage start (none/N/M/R/E/L) 0%/1%/6%/19%/23%/51%
+SIM struggling ALL: timeouts 2% of 243954 questions | stageWin 95% mob 5.9 mini 12.5 boss 14.7 | underLevel stage-starts 0% (avg gap 0) | replays per run 3.2 | final level 48.7 | stuckRuns 0/300
+SIM --- skipper (60%, median 18 s, skips 30% of stages via unlock-all [level bumped to the world gate], never replays): 300 full runs of 40 stages ---
+SIM skipper W1: stageWin 78% | rounds mob 6.2 mini 11.9 boss 14.6 | fightWin mob 93% mini 77% boss 71% | avg lvl 3.9 (exp 4.9) | HPleft 87% | timeouts 3% | underLevel 39% | speed bonus +3% XP | END-OF-WORLD level 10.0 vs need 10 (0% of runs need a replay, 0% need 2+, avg gate replays 0.0) | replays/run in this world (gap + gate) 0.0 | stuck 1 | EFFECTIVE LEGEND at stage start 0% (>=80% of it: 17%) | avg dropSpeedMult 0.93 | equipped at stage start (none/N/M/R/E/L) 17%/2%/7%/19%/23%/33%
+SIM skipper W2: stageWin 66% | rounds mob 6.2 mini 12.9 boss 13.9 | fightWin mob 88% mini 78% boss 58% | avg lvl 13.2 (exp 14.5) | HPleft 89% | timeouts 3% | underLevel 58% | speed bonus +2% XP | END-OF-WORLD level 20.0 vs need 20 (0% of runs need a replay, 0% need 2+, avg gate replays 0.0) | replays/run in this world (gap + gate) 0.0 | stuck 3 | EFFECTIVE LEGEND at stage start 0% (>=80% of it: 17%) | avg dropSpeedMult 0.93 | equipped at stage start (none/N/M/R/E/L) 0%/1%/7%/23%/26%/43%
+SIM skipper W3: stageWin 63% | rounds mob 6.4 mini 12.7 boss 14.0 | fightWin mob 86% mini 80% boss 59% | avg lvl 23.1 (exp 24.5) | HPleft 89% | timeouts 3% | underLevel 60% | speed bonus +3% XP | END-OF-WORLD level 30.0 vs need 30 (0% of runs need a replay, 0% need 2+, avg gate replays 0.0) | replays/run in this world (gap + gate) 0.0 | stuck 6 | EFFECTIVE LEGEND at stage start 0% (>=80% of it: 15%) | avg dropSpeedMult 0.93 | equipped at stage start (none/N/M/R/E/L) 0%/1%/10%/23%/26%/40%
+SIM skipper W4: stageWin 62% | rounds mob 6.4 mini 12.7 boss 13.6 | fightWin mob 85% mini 74% boss 60% | avg lvl 33.1 (exp 34.4) | HPleft 88% | timeouts 3% | underLevel 58% | speed bonus +2% XP | END-OF-WORLD level 40.0 vs need 40 (0% of runs need a replay, 0% need 2+, avg gate replays 0.0) | replays/run in this world (gap + gate) 0.0 | stuck 3 | EFFECTIVE LEGEND at stage start 0% (>=80% of it: 18%) | avg dropSpeedMult 0.93 | equipped at stage start (none/N/M/R/E/L) 0%/1%/8%/22%/27%/43%
+SIM skipper W5: stageWin 59% | rounds mob 6.3 mini 12.7 boss 11.7 | fightWin mob 83% mini 72% boss 66% | avg lvl 43.3 (exp 44.8) | HPleft 89% | timeouts 3% | underLevel 61% | speed bonus +3% XP | replays/run in this world (gap + gate) 0.0 | stuck 5 | EFFECTIVE LEGEND at stage start 0% (>=80% of it: 17%) | avg dropSpeedMult 0.93 | equipped at stage start (none/N/M/R/E/L) 0%/1%/8%/23%/26%/42%
+SIM skipper ALL: timeouts 3% of 207373 questions | stageWin 65% mob 6.3 mini 12.6 boss 13.5 | underLevel stage-starts 55% (avg gap 1.5) | replays per run 0.0 | final level 47.1 | stuckRuns 18/300
+SIM --- skipper who grinds (same skips; replays previous stage while under-level): 300 full runs of 40 stages ---
+SIM skipfix W1: stageWin 95% | rounds mob 5.9 mini 12.4 boss 14.7 | fightWin mob 99% mini 87% boss 81% | avg lvl 4.4 (exp 4.8) | HPleft 85% | timeouts 2% | underLevel 0% | speed bonus +3% XP | END-OF-WORLD level 10.0 vs need 10 (0% of runs need a replay, 0% need 2+, avg gate replays 0.0) | replays/run in this world (gap + gate) 2.0 | stuck 0 | EFFECTIVE LEGEND at stage start 0% (>=80% of it: 23%) | avg dropSpeedMult 0.93 | equipped at stage start (none/N/M/R/E/L) 17%/0%/4%/16%/22%/41%
+SIM skipfix W2: stageWin 94% | rounds mob 6.0 mini 12.4 boss 15.0 | fightWin mob 98% mini 89% boss 79% | avg lvl 14.2 (exp 14.5) | HPleft 88% | timeouts 2% | underLevel 0% | speed bonus +3% XP | END-OF-WORLD level 20.0 vs need 20 (0% of runs need a replay, 0% need 2+, avg gate replays 0.0) | replays/run in this world (gap + gate) 2.6 | stuck 0 | EFFECTIVE LEGEND at stage start 0% (>=80% of it: 24%) | avg dropSpeedMult 0.93 | equipped at stage start (none/N/M/R/E/L) 0%/1%/5%/21%/22%/51%
+SIM skipfix W3: stageWin 94% | rounds mob 6.0 mini 12.5 boss 15.3 | fightWin mob 98% mini 91% boss 77% | avg lvl 24.3 (exp 24.5) | HPleft 88% | timeouts 2% | underLevel 0% | speed bonus +3% XP | END-OF-WORLD level 30.0 vs need 30 (0% of runs need a replay, 0% need 2+, avg gate replays 0.0) | replays/run in this world (gap + gate) 2.7 | stuck 0 | EFFECTIVE LEGEND at stage start 0% (>=80% of it: 25%) | avg dropSpeedMult 0.93 | equipped at stage start (none/N/M/R/E/L) 0%/1%/5%/18%/25%/51%
+SIM skipfix W4: stageWin 94% | rounds mob 6.0 mini 12.5 boss 15.6 | fightWin mob 97% mini 90% boss 79% | avg lvl 34.3 (exp 34.5) | HPleft 89% | timeouts 2% | underLevel 0% | speed bonus +3% XP | END-OF-WORLD level 40.0 vs need 40 (0% of runs need a replay, 0% need 2+, avg gate replays 0.0) | replays/run in this world (gap + gate) 2.8 | stuck 0 | EFFECTIVE LEGEND at stage start 0% (>=80% of it: 27%) | avg dropSpeedMult 0.93 | equipped at stage start (none/N/M/R/E/L) 0%/1%/4%/19%/21%/55%
+SIM skipfix W5: stageWin 95% | rounds mob 6.2 mini 13.1 boss 13.0 | fightWin mob 98% mini 89% boss 86% | avg lvl 44.5 (exp 44.7) | HPleft 89% | timeouts 2% | underLevel 0% | speed bonus +3% XP | replays/run in this world (gap + gate) 2.6 | stuck 0 | EFFECTIVE LEGEND at stage start 0% (>=80% of it: 22%) | avg dropSpeedMult 0.93 | equipped at stage start (none/N/M/R/E/L) 0%/1%/5%/21%/26%/48%
+SIM skipfix ALL: timeouts 2% of 226416 questions | stageWin 94% mob 6.0 mini 12.6 boss 14.6 | underLevel stage-starts 0% (avg gap 0) | replays per run 12.7 | final level 48.4 | stuckRuns 0/300
+SIM --- typical kid who FUSES (as typical + fuses 5 weapons below the equipped one): 120 full runs of 40 stages ---
+SIM typicalF W1: stageWin 100% | rounds mob 3.6 mini 6.9 boss 9.3 | fightWin mob 100% mini 100% boss 100% | avg lvl 4.9 (exp 5.0) | HPleft 97% | timeouts 0% | underLevel 0% | speed bonus +24% XP | END-OF-WORLD level 10.2 vs need 10 (3% of runs need a replay, 0% need 2+, avg gate replays 0.0) | replays/run in this world (gap + gate) 0.0 | stuck 0 | EFFECTIVE LEGEND at stage start 0% (>=80% of it: 33%) | avg dropSpeedMult 1.13 | equipped at stage start (none/N/M/R/E/L) 13%/1%/5%/12%/18%/52% | fusions/run 4.6 (51% gave a weapon)
+SIM typicalF W2: stageWin 100% | rounds mob 3.6 mini 7.7 boss 9.8 | fightWin mob 100% mini 100% boss 100% | avg lvl 14.9 (exp 14.5) | HPleft 98% | timeouts 0% | underLevel 0% | speed bonus +24% XP | END-OF-WORLD level 20.9 vs need 20 (2% of runs need a replay, 0% need 2+, avg gate replays 0.0) | replays/run in this world (gap + gate) 0.0 | stuck 0 | EFFECTIVE LEGEND at stage start 0% (>=80% of it: 28%) | avg dropSpeedMult 1.12 | equipped at stage start (none/N/M/R/E/L) 0%/1%/4%/15%/23%/57% | fusions/run 5.2 (49% gave a weapon)
+SIM typicalF W3: stageWin 100% | rounds mob 3.6 mini 7.5 boss 10.0 | fightWin mob 100% mini 100% boss 100% | avg lvl 25.4 (exp 24.5) | HPleft 98% | timeouts 0% | underLevel 0% | speed bonus +24% XP | END-OF-WORLD level 31.3 vs need 30 (0% of runs need a replay, 0% need 2+, avg gate replays 0.0) | replays/run in this world (gap + gate) 0.0 | stuck 0 | EFFECTIVE LEGEND at stage start 0% (>=80% of it: 30%) | avg dropSpeedMult 1.12 | equipped at stage start (none/N/M/R/E/L) 0%/0%/3%/14%/21%/61% | fusions/run 5.3 (52% gave a weapon)
+SIM typicalF W4: stageWin 100% | rounds mob 3.7 mini 7.6 boss 9.5 | fightWin mob 100% mini 100% boss 100% | avg lvl 35.7 (exp 34.5) | HPleft 98% | timeouts 0% | underLevel 0% | speed bonus +23% XP | END-OF-WORLD level 41.5 vs need 40 (0% of runs need a replay, 0% need 2+, avg gate replays 0.0) | replays/run in this world (gap + gate) 0.0 | stuck 0 | EFFECTIVE LEGEND at stage start 0% (>=80% of it: 32%) | avg dropSpeedMult 1.12 | equipped at stage start (none/N/M/R/E/L) 0%/1%/4%/18%/18%/59% | fusions/run 5.2 (51% gave a weapon)
+SIM typicalF W5: stageWin 100% | rounds mob 3.6 mini 7.2 boss 8.2 | fightWin mob 100% mini 100% boss 100% | avg lvl 45.9 (exp 44.5) | HPleft 95% | timeouts 0% | underLevel 0% | speed bonus +24% XP | replays/run in this world (gap + gate) 0.0 | stuck 0 | EFFECTIVE LEGEND at stage start 0% (>=80% of it: 31%) | avg dropSpeedMult 1.13 | equipped at stage start (none/N/M/R/E/L) 0%/1%/4%/13%/18%/65% | fusions/run 5.3 (54% gave a weapon)
+SIM typicalF ALL: timeouts 0% of 51558 questions | stageWin 100% mob 3.6 mini 7.4 boss 9.4 | underLevel stage-starts 0% (avg gap 1.0) | replays per run 0.0 | final level 50.0 | stuckRuns 0/120
+SIM --- struggling kid who FUSES (as struggling + fuses): 120 full runs of 40 stages ---
+SIM strugglingF W1: stageWin 95% | rounds mob 5.7 mini 11.9 boss 14.3 | fightWin mob 100% mini 89% boss 86% | avg lvl 4.6 (exp 5.0) | HPleft 86% | timeouts 2% | underLevel 0% | speed bonus +3% XP | END-OF-WORLD level 9.6 vs need 10 (44% of runs need a replay, 3% need 2+, avg gate replays 0.5) | replays/run in this world (gap + gate) 0.5 | stuck 0 | EFFECTIVE LEGEND at stage start 0% (>=80% of it: 26%) | avg dropSpeedMult 0.94 | equipped at stage start (none/N/M/R/E/L) 13%/0%/4%/18%/25%/40% | fusions/run 5.0 (50% gave a weapon)
+SIM strugglingF W2: stageWin 97% | rounds mob 5.6 mini 12.3 boss 14.5 | fightWin mob 100% mini 97% boss 88% | avg lvl 14.3 (exp 14.5) | HPleft 91% | timeouts 2% | underLevel 0% | speed bonus +3% XP | END-OF-WORLD level 19.8 vs need 20 (29% of runs need a replay, 0% need 2+, avg gate replays 0.3) | replays/run in this world (gap + gate) 0.8 | stuck 0 | EFFECTIVE LEGEND at stage start 0% (>=80% of it: 27%) | avg dropSpeedMult 0.94 | equipped at stage start (none/N/M/R/E/L) 0%/1%/3%/15%/26%/55% | fusions/run 5.7 (49% gave a weapon)
+SIM strugglingF W3: stageWin 95% | rounds mob 5.7 mini 12.4 boss 15.0 | fightWin mob 100% mini 93% boss 80% | avg lvl 24.4 (exp 24.5) | HPleft 91% | timeouts 2% | underLevel 0% | speed bonus +3% XP | END-OF-WORLD level 29.8 vs need 30 (28% of runs need a replay, 1% need 2+, avg gate replays 0.3) | replays/run in this world (gap + gate) 0.6 | stuck 0 | EFFECTIVE LEGEND at stage start 0% (>=80% of it: 24%) | avg dropSpeedMult 0.93 | equipped at stage start (none/N/M/R/E/L) 0%/0%/4%/17%/24%/54% | fusions/run 5.5 (50% gave a weapon)
+SIM strugglingF W4: stageWin 96% | rounds mob 5.9 mini 12.2 boss 15.7 | fightWin mob 100% mini 92% boss 85% | avg lvl 34.4 (exp 34.5) | HPleft 89% | timeouts 2% | underLevel 0% | speed bonus +3% XP | END-OF-WORLD level 39.9 vs need 40 (25% of runs need a replay, 0% need 2+, avg gate replays 0.3) | replays/run in this world (gap + gate) 0.6 | stuck 0 | EFFECTIVE LEGEND at stage start 0% (>=80% of it: 25%) | avg dropSpeedMult 0.93 | equipped at stage start (none/N/M/R/E/L) 0%/1%/5%/16%/29%/50% | fusions/run 5.5 (51% gave a weapon)
+SIM strugglingF W5: stageWin 97% | rounds mob 5.8 mini 12.4 boss 13.0 | fightWin mob 100% mini 90% boss 90% | avg lvl 44.5 (exp 44.5) | HPleft 89% | timeouts 2% | underLevel 0% | speed bonus +3% XP | replays/run in this world (gap + gate) 0.6 | stuck 0 | EFFECTIVE LEGEND at stage start 0% (>=80% of it: 25%) | avg dropSpeedMult 0.94 | equipped at stage start (none/N/M/R/E/L) 0%/0%/4%/19%/24%/53% | fusions/run 5.5 (50% gave a weapon)
+SIM strugglingF ALL: timeouts 2% of 95099 questions | stageWin 96% mob 5.7 mini 12.2 boss 14.6 | underLevel stage-starts 0% (avg gap 0) | replays per run 3.1 | final level 48.8 | stuckRuns 0/120
+PASS typicalF (kid who fuses): overall stage win >= 95% and always finishes (100%, stuck 0)
+PASS strugglingF (kid who fuses): overall stage win >= 75% and always finishes (96%, stuck 0)
+PASS typical W1 stage win rate >= 95% (100%)
+PASS typical W1 mob rounds in 2.9..5 (~3..5) (3.7)
+PASS typical W1 mini-boss rounds in 6..10 (7.5)
+PASS typical W1 boss rounds in 8..12 (9.4)
+SIM typical W1: effective Legend (weapon power >= the Legend of the current stage) at 0% of stage starts (>= 80% of it: 29%); struggling 0%
+PASS struggling W1 stage win rate >= 75% (95%)
+PASS typical reaches the level 10 gate of W2 with <= 1 replay in >= 95% of runs (2% need one, 0% need 2+, level 10.2)
+PASS struggling needs <= 4 replays in W1 (gap + gate): 0.5 (gate: 0.5, level at gate 9.5)
+PASS typical W2 stage win rate >= 95% (100%)
+PASS typical W2 mob rounds in 2.9..5 (~3..5) (3.6)
+PASS typical W2 mini-boss rounds in 6..10 (7.6)
+PASS typical W2 boss rounds in 8..12 (9.7)
+SIM typical W2: effective Legend (weapon power >= the Legend of the current stage) at 0% of stage starts (>= 80% of it: 28%); struggling 0%
+PASS struggling W2 stage win rate >= 75% (95%)
+PASS typical reaches the level 20 gate of W3 with <= 1 replay in >= 95% of runs (0% need one, 0% need 2+, level 20.8)
+PASS struggling needs <= 4 replays in W2 (gap + gate): 0.9 (gate: 0.3, level at gate 19.8)
+PASS typical W3 stage win rate >= 95% (100%)
+PASS typical W3 mob rounds in 2.9..5 (~3..5) (3.8)
+PASS typical W3 mini-boss rounds in 6..10 (7.8)
+PASS typical W3 boss rounds in 8..12 (9.9)
+SIM typical W3: effective Legend (weapon power >= the Legend of the current stage) at 0% of stage starts (>= 80% of it: 27%); struggling 0%
+PASS struggling W3 stage win rate >= 75% (95%)
+PASS typical reaches the level 30 gate of W4 with <= 1 replay in >= 95% of runs (1% need one, 0% need 2+, level 31.2)
+PASS struggling needs <= 4 replays in W3 (gap + gate): 0.6 (gate: 0.3, level at gate 29.8)
+PASS typical W4 stage win rate >= 95% (100%)
+PASS typical W4 mob rounds in 2.9..5 (~3..5) (3.8)
+PASS typical W4 mini-boss rounds in 6..10 (8.0)
+PASS typical W4 boss rounds in 8..12 (10.1)
+SIM typical W4: effective Legend (weapon power >= the Legend of the current stage) at 0% of stage starts (>= 80% of it: 27%); struggling 0%
+PASS struggling W4 stage win rate >= 75% (95%)
+PASS typical reaches the level 40 gate of W5 with <= 1 replay in >= 95% of runs (0% need one, 0% need 2+, level 41.5)
+PASS struggling needs <= 4 replays in W4 (gap + gate): 0.6 (gate: 0.2, level at gate 39.9)
+PASS typical W5 stage win rate >= 95% (100%)
+PASS typical W5 mob rounds in 2.9..5 (~3..5) (3.8)
+PASS typical W5 mini-boss rounds in 6..10 (7.7)
+PASS typical W5 boss rounds in 8..12 (8.3)
+SIM typical W5: effective Legend (weapon power >= the Legend of the current stage) at 0% of stage starts (>= 80% of it: 27%); struggling 0%
+PASS struggling W5 stage win rate >= 75% (97%)
+PASS typical kid is (almost) never under-level: 0% of stage starts <= 3%
+PASS skipper is under-level more often than typical (55% vs 0%)
+PASS grinding struggling kid is back to gap 0 before each stage (0% still under)
+PASS typical + struggling always finish the game; grinding skipper gets stuck in <= 1% of runs (0/300)
+PASS typical kid is near the level cap (50) at the last stage (50.0)
+SIM SKIPPER: under-level at 55% of the stage starts it plays (avg gap 1.5), 18/300 runs get stuck on a stage (25 failed tries); the same kid who grinds keeps gap 0 with 12.7 replays per full game (1.1 per skipped stage; 11.3 skips per run)
+PASS typical worst single stage (S23) win rate >= 90% (100%)
+PASS struggling worst single stage (S15) win rate >= 60% (79%)
+PASS typical kid level tracks expected level within 3 (max dev 1.8)
+PASS per-stage typical mob rounds within 2..7.5 and boss within 5..12 (0 / 0 stages off)
+TABLE === OVERWORLD ===
+PASS OVERWORLD: window.Overworld exists
+PASS OVERWORLD w1: 8 areas
+PASS OVERWORLD w1: every area is on screen (60..900 x 150..520) and named
+PASS OVERWORLD w1: areas are >= 100 px apart (min 160)
+PASS OVERWORLD w1: 8 different landmark kinds
+PASS OVERWORLD w1: road visits the 8 areas in order (nodeU increasing)
+PASS OVERWORLD w1: pointAt(nodeU[i]) is the door of area i
+PASS OVERWORLD w1: road enters from the left edge and leaves through the right edge
+PASS OVERWORLD w1: walking area 1 -> 8 takes 5.8 s (3..9)
+PASS OVERWORLD w1: layoutMsg for the render worker is consistent
+PASS OVERWORLD w1: hitNode picks the tapped landmark (and nothing on empty map)
+PASS OVERWORLD w2: 8 areas
+PASS OVERWORLD w2: every area is on screen (60..900 x 150..520) and named
+PASS OVERWORLD w2: areas are >= 100 px apart (min 157)
+PASS OVERWORLD w2: 8 different landmark kinds
+PASS OVERWORLD w2: road visits the 8 areas in order (nodeU increasing)
+PASS OVERWORLD w2: pointAt(nodeU[i]) is the door of area i
+PASS OVERWORLD w2: road enters from the left edge and leaves through the right edge
+PASS OVERWORLD w2: walking area 1 -> 8 takes 6.1 s (3..9)
+PASS OVERWORLD w2: layoutMsg for the render worker is consistent
+PASS OVERWORLD w2: hitNode picks the tapped landmark (and nothing on empty map)
+PASS OVERWORLD w3: 8 areas
+PASS OVERWORLD w3: every area is on screen (60..900 x 150..520) and named
+PASS OVERWORLD w3: areas are >= 100 px apart (min 135)
+PASS OVERWORLD w3: 8 different landmark kinds
+PASS OVERWORLD w3: road visits the 8 areas in order (nodeU increasing)
+PASS OVERWORLD w3: pointAt(nodeU[i]) is the door of area i
+PASS OVERWORLD w3: road enters from the left edge and leaves through the right edge
+PASS OVERWORLD w3: walking area 1 -> 8 takes 5.6 s (3..9)
+PASS OVERWORLD w3: layoutMsg for the render worker is consistent
+PASS OVERWORLD w3: hitNode picks the tapped landmark (and nothing on empty map)
+PASS OVERWORLD w4: 8 areas
+PASS OVERWORLD w4: every area is on screen (60..900 x 150..520) and named
+PASS OVERWORLD w4: areas are >= 100 px apart (min 160)
+PASS OVERWORLD w4: 8 different landmark kinds
+PASS OVERWORLD w4: road visits the 8 areas in order (nodeU increasing)
+PASS OVERWORLD w4: pointAt(nodeU[i]) is the door of area i
+PASS OVERWORLD w4: road enters from the left edge and leaves through the right edge
+PASS OVERWORLD w4: walking area 1 -> 8 takes 5.9 s (3..9)
+PASS OVERWORLD w4: layoutMsg for the render worker is consistent
+PASS OVERWORLD w4: hitNode picks the tapped landmark (and nothing on empty map)
+PASS OVERWORLD w5: 8 areas
+PASS OVERWORLD w5: every area is on screen (60..900 x 150..520) and named
+PASS OVERWORLD w5: areas are >= 100 px apart (min 148)
+PASS OVERWORLD w5: 8 different landmark kinds
+PASS OVERWORLD w5: road visits the 8 areas in order (nodeU increasing)
+PASS OVERWORLD w5: pointAt(nodeU[i]) is the door of area i
+PASS OVERWORLD w5: road enters from the left edge and leaves through the right edge
+PASS OVERWORLD w5: walking area 1 -> 8 takes 5.9 s (3..9)
+PASS OVERWORLD w5: layoutMsg for the render worker is consistent
+PASS OVERWORLD w5: hitNode picks the tapped landmark (and nothing on empty map)
+PASS OVERWORLD: world themes follow the worlds table
+PASS OVERWORLD: route() lists every intermediate area, both directions
+PASS OVERWORLD: routeLength is symmetric and grows with distance
+PASS OVERWORLD: roadRange pieces 0..6 / exit 7 / entry 8
+PASS OVERWORLD: walkTo returns walk / here
+PASS OVERWORLD: hero arrives at area 4 with exactly one arrive event
+PASS OVERWORLD: the walk passes through areas 2 and 3 on the road (never backwards)
+PASS OVERWORLD: walk time 2.73 s ~ length / speed 2.52 s (+ easing)
+PASS OVERWORLD: hero ends exactly on the area door, not moving
+PASS OVERWORLD names: 5 worlds x 8 areas, unique, <= 17 chars; areas 4 and 8 are named after their boss (rat / frog / crab / crow-ninja / wasp, Gloomo / witch cat / penguin / pharaoh cat / Lỗi 404)
+PASS OVERWORLD: dust puffs spawn while walking (4, capped at 8) and fade out afterwards
+PASS OVERWORLD: all dust is gone 0.8 s after the hero stops
+PASS OVERWORLD: walking left faces left; a new tap mid-walk retargets (ends on area 3)
+PASS OVERWORLD: tapping the area the hero stands on needs no walk
+PASS OVERWORLD plan: first clear of stage 3 -> walk to area 4 of the same world
+PASS OVERWORLD plan: first clear of the world-1 boss -> travel to world 2
+PASS OVERWORLD plan: boss of world 2 -> world 3
+PASS OVERWORLD plan: REPLAY of a cleared stage (even a boss) has no cutscene
+PASS OVERWORLD plan: next area still locked (level gate) -> only the stars pop
+PASS OVERWORLD plan: the very last stage has nowhere to walk
+PASS OVERWORLD scene: protocol shape (mode overworld, 8 nodes, 9 road pieces)
+PASS OVERWORLD cutscene: starts with the NEXT area still locked, its road undrawn and the stars of the cleared area popping
+PASS OVERWORLD cutscene: the hero appears (pop-in) on the cleared area
+PASS OVERWORLD cutscene: phases pop -> road -> break -> walk -> settle all run
+PASS OVERWORLD cutscene: the road draws itself while the next area is locked, the lock breaks, then the area is open
+PASS OVERWORLD cutscene: ends once on area 4 (cutDone -> panel opens)
+PASS OVERWORLD cutscene: sound cues (win, chest)
+PASS OVERWORLD cutscene: total 4.17 s ~ 3.90 s (short enough for a kid)
+PASS OVERWORLD cutscene: hero stands on the new area at the end
+PASS OVERWORLD skip: first tap skips, second tap has nothing to skip
+PASS OVERWORLD skip: lands on the same end state as the natural end (cutDone, skipped)
+PASS OVERWORLD skip: no leftover cutscene overrides in the scene
+PASS OVERWORLD skip: works on the first frame too
+PASS OVERWORLD cutscene (locked next area): only the stars pop, hero stays on the area
+PASS OVERWORLD world travel: exactly one switchWorld event (to world 2)
+PASS OVERWORLD world travel: exit road draws itself (locked first), hero walks off the right edge
+PASS OVERWORLD world travel: fades to paper and back (max 1)
+PASS OVERWORLD world travel: hero re-enters from the left edge of the new map
+PASS OVERWORLD world travel: ends on area 1 of world 2 (cutDone -> panel)
+PASS OVERWORLD skip: skipping the world travel at any moment ends on world 2 area 1 (one cutDone, never two switchWorld)
+PASS OVERWORLD skip: the world swap is delivered exactly once even when skipped before it happened
+PASS OVERWORLD replay: no cutscene, hero idle on that area, no events
+PASS OVERWORLD: chain() is cached (same object)
+TABLE === STORY INTRO ===
+PASS INTRO: window.Intro exists with 8 beats
+PASS INTRO beats: every beat lasts 4-8 s, has 1-2 subtitle lines of at most 60 chars, and its narration (+0.4 s) fits the beat
+PASS INTRO: total length is about a minute
+PASS INTRO: the story names the 5 mảnh Ngọc Số of the game (same words as story.js)
+PASS STORY: no shipped story / intro text contains "Khe Nứt", "Lõi Khe" or "Hồ Sơ Mật" (the plot is the Ngọc Số and its 5 mảnh)
+PASS STORY: the 5 shards are called "Mảnh Ngọc Số" and the ending restores the Ngọc Số
+PASS INTRO sequence: beats 0..7 play in order without any tap
+PASS INTRO sequence: ends by itself after the title card (not skipped)
+PASS INTRO: a finished intro ignores update (no second done)
+PASS INTRO: next / skip after done do nothing
+PASS INTRO tap: ignored right after a beat started
+PASS INTRO tap: starts the next beat at once and resets the beat clock
+PASS INTRO tap: a second tap right away is ignored
+PASS INTRO tap: tapping through the last beat ends the intro (one done event, not skipped)
+PASS INTRO skip: "Bỏ qua" in every beat ends the intro at once with exactly one done {skipped:true}
+PASS INTRO voice: while the narration is playing the beat is held a little longer
+PASS INTRO voice: a stuck narration never blocks the story for more than VOICE_WAIT seconds
+PASS INTRO scene: {mode:"intro", t = time inside the beat, intro:{beat, star = the hero, cast}}
+PASS INTRO cast: 4 different kids; the chosen hero comes first and stars; no hero = a group of friends, no star
+PASS INTRO cast: the rival from the save is shown next to the hero (no duplicates, hero never doubled)
+PASS INTRO flag: a new game (no seen.story) plays the intro by itself
+PASS INTRO flag: markSeen -> never auto-plays again
+PASS INTRO flag: survives the JSON save / load round trip
+PASS INTRO migration: an old save with a hero counts as "seen" (no forced intro), other flags untouched
+PASS INTRO migration: a very old save without a `seen` object is migrated too
+PASS INTRO migration: a save without a hero (title only) is NOT marked seen
+PASS INTRO migration: running it twice changes nothing
+PASS CU scene: 5 beats, about 4-6 s in all (no hold between beats)
+PASS CU scene: every sfx cue lies inside its beat
+PASS CU sequence: beats 1..4 follow by themselves with no pause and it ends right after the last one
+PASS CU scene: scene.intro.T0 + t is the absolute time of the continuous timeline (what the worker draws)
+PASS CU tap: ignored in the first moments (a double tap on the previous dialog must not skip it)
+PASS CU tap: a tap skips the whole scene (one done event, skipped)
+PASS CU skip ("Bỏ qua" / Escape / the Android BACK): ends it at once
+PASS CU held frame: the last beat keeps idling under the dialogue; an unknown kind falls back to the story intro
+PASS END scene: 4-6 beats, 1-2 short Vietnamese subtitle lines each, never the word "bé"
+PASS END scene: the last card congratulates the player on finishing Vương Quốc Số Học
+PASS END sequence: beats play in order and STOP on the last card (it only ends with its button)
+PASS END card: neither time nor a tap ends it
+PASS END card: the button ends it (one done event, not skipped)
+PASS END skip: "Bỏ qua" jumps to the last card (the one with the button) instead of leaving
+PASS END skip: on the last card Escape / BACK leaves (same as the button)
+PASS END flags: completed = save.seen.ending; markEndCut sets save.seen.endCut and keeps the other flags
+TABLE === SKILL ORB ===
+PASS ORB splitQ: corpus = 3525 distinct real MathGen questions, 140 templates (grades 1-5, d 0..1, mob + boss)
+PASS ORB splitQ: the orb is never empty
+PASS ORB splitQ: no word text inside the orb (0 bad)
+PASS ORB splitQ: no information lost (every number and word is in the banner or the orb) (0 bad)
+PASS ORB splitQ: every orb line fits on ONE line at >= 17px (smallest needed = 19px) (0 bad)
+PASS ORB splitQ: the banner sentence fits in 3 lines at >= 19px (0 bad)
+PASS ORB splitQ: both paths are exercised (pure equations: 2851, with words: 674)
+PASS ORB splitQ: plain equation -> all in the orb
+PASS ORB splitQ: "HCN dài 8 cm rộng 5 cm, S = ? cm²" -> banner sentence, orb "S = ? cm²"
+PASS ORB splitQ: a 2-letter word before "= ?" stays in the banner (old rule put "bé = ?" in the orb)
+PASS ORB splitQ: leading operator part "− 46" goes to the orb with the slot
+PASS ORB splitQ: "a − 38 với a = 60" -> orb "a − 38 = ?", banner "với a = 60"
+PASS ORB splitQ: sequences keep the list in the orb
+PASS ORB splitQ: "... là ?" -> banner sentence, orb "?"
+PASS ORB splitQ: no trailing slot -> everything in the banner, orb keeps "?%"
+PASS ORB splitQ: the "(π = 3,14)" remark goes to the banner
+PASS ORB splitQ: empty / odd input never gives an empty orb
+PASS ELEMENT map: all 104 attacks (mobs + 11 bosses) have an explicit valid element
+PASS ELEMENT map: all 7 elements are used (fire 12, water 15, leaf 14, ice 13, dark 22, poison 13, lightning 15)
+PASS ELEMENT palette: icon + 7 colours + 3 trail colours for each element
+PASS ELEMENT fallback: unknown attack -> by boss, then by world theme, then fire
+PASS ELEMENT fallback: every boss and every world theme has a fallback element
+PASS HINT pool: the 10 approved lines are in Story.ui.hints
+PASS HINT pool: 3000 random picks never repeat the previous line and reach every line
+PASS HINT pool: even a stuck random generator (always 0) never gives the same line twice in a row
+PASS HINT texts: after-wrong and low-time lines + "tung chiêu" template are in Story.ui
+PASS CAST timing: the enemy-name intro stays 1.8-2.2 s before the first cast (2.1 s)
+PASS CAST timing: charge ~0.3 s + flight ~0.5 s (0.3 + 0.5)
+PASS CAST timing: the answer timer starts when the orb has arrived, at most 1 s after the question is picked (0.8 s)
+TABLE === ATTACK NAMES ===
+PASS ATTACK names: all 104 names of the mob list + 11 bosses have an attackElement entry
+PASS ATTACK names: every list (mobs + each boss) has >= 2 neutral (thematic) names
+PASS ATTACK names: a name without a rule mentions no maths idea; a maths name has a rule; no duplicates
+PASS ATTACK rules: every rule belongs to a name that is really in a list (no stale entries)
+PASS ATTACK mob list: a maths name for add, sub, mul, div, fraction, decimal, odd, even, sequence, percent, speed, average, shape and units
+PASS ATTACK pick: 24000 picks over 2000 real questions (grades 1-5 x 5 difficulties x mob/boss) - none names a maths idea that is false for the question
+PASS ATTACK pick: maths-specific names are used (70% of the picks), neutral names are used too
+TABLE ATTACK mob names, grade 1 top 5: Roi Lửa Phép Cộng 30%, Tia Cộng Dồn 30%, Mũi Tên Phép Trừ 15%, Cú Trừ Bất Ngờ 15%, Cú Đập Số Chẵn 4%
+TABLE ATTACK mob names, grade 2 top 5: Roi Lửa Phép Cộng 19%, Tia Cộng Dồn 19%, Cú Trừ Bất Ngờ 16%, Mũi Tên Phép Trừ 14%, Cầu Thang Dãy Số 7%
+TABLE ATTACK mob names, grade 3 top 5: Tia Chớp Phép Nhân 18%, Đòn Phép Nhân 16%, Bom Băng Phép Chia 12%, Lốc Xoáy Phép Chia 11%, Vòng Xoáy Phân Số 10%
+TABLE ATTACK mob names, grade 4 top 5: Tia Cộng Dồn 19%, Roi Lửa Phép Cộng 15%, Mũi Tên Phép Trừ 12%, Cú Trừ Bất Ngờ 10%, Cú Đổi Đơn Vị 9%
+TABLE ATTACK mob names, grade 5 top 5: Cú Đổi Đơn Vị 15%, Bão Thập Phân 14%, Cú Chém Phần Trăm 11%, Tia Chớp Phép Nhân 10%, Khối Hình Học Lăn Xả 7%
+PASS ATTACK pick: odd / even names are only a fallback (no side chance) - the share of mob picks is 3% (per grade 7%, 2%, 3%, 3%, 2%)
+PASS ATTACK pick: every maths name is chosen at least once for some question
+PASS ATTACK pick: the mob list shows a maths name for most questions (share per grade 1-5: 100%, 100%, 100%, 100%, 100%)
+PASS ATTACK bosses: at its own stage every boss shows a maths name for >= 80% of its questions, none false (neutral share: Vua Chuột Cống 0%, Gloomo 6%, Vua Ếch Độc 0%, Phù Thủy Mèo Mun 9%, Cua Hoàng Đế 0%, Tướng Cánh Cụt Đế Chế 0%, Ninja Quạ Đen 0%, Pharaoh Mèo 1%, Nữ Hoàng Ong Bắp Cày 0%, Lỗi 404 0%)
+PASS ATTACK rule sub: "Cú Trừ Bất Ngờ" never meets an addition (also not "? + 3 = 8"), fits a subtraction
+PASS ATTACK rule odd / even: "Nhát Chém Số Lẻ" needs an odd answer, "Cú Đập Số Chẵn" an even one
+PASS ATTACK rule fraction / decimal: "a/b" and a decimal comma
+PASS ATTACK rule mul / div: "×" and " : " (a "TBC 56: ..." list is not a division)
+PASS ATTACK rule double: "× 2" / "2 ×" / "a + a", not "2,5 ×" or "20 ×"
+PASS ATTACK rule half: ": 2" only (not ": 20", not a map scale)
+PASS ATTACK rule big: answer or a number >= 1000; a neutral name always fits
+PASS ATTACK tiers: "7 − 5" always gets a Trừ name (no side chance for the even-answer name)
+PASS ATTACK tiers: no operation name fits -> the parity name (tier 2); none at all -> neutral
+PASS ATTACK tiers: the most specific operation wins ("Nhân Đôi" over "Phép Nhân")
+PASS ATTACK tiers: "Cộng" / "Trừ" beat "Cộng Trừ" unless the question has both signs (then "Cộng Trừ" is the best fit)
+PASS ATTACK pickAttack: a subtraction with an odd answer gets a matching maths name (never a neutral one while a match exists)
+PASS ATTACK pickAttack: avoids the previous name when another one is left
+PASS ATTACK pickAttack: a fitting name is repeated rather than traded for a lower tier (another fitting one is preferred); a false maths name is never the fallback
+PASS ATTACK rule seq / pct: "Dãy ..." and a "%"
+PASS ATTACK rule motion / avg: km/h, "gặp sau" and TBC
+PASS ATTACK rule geo / unit: shapes; a conversion needs 2 different units (a shape, a speed or a map scale is not one)
+PASS ATTACK rule double / half: "gấp đôi" and "một nửa" count
+PASS ATTACK tiers: a kind of question (Dãy, units ...) beats the plain operation name
+PASS ATTACK pickAttack: an empty / all-false list gives "" (game.js then falls back to pick())
+PASS ATTACK pickAttack: 500 random picks for "6 × 7" never give a subtraction name
+TABLE === HINT CARD ===
+PASS HINT CARD numbers: carried max 20, 2 at the start, a chest card heals 30% of max HP, the potion constants are gone
+PASS HINT CARD balance: enemy damage divisors keep the order mob >= mini >= boss (a boss hits hardest), unchanged from v4 (12/10.5/9.5)
+PASS HINT CARD chest: the old potion chest is a hint chest (flag .hint, no .potion left): 1995 hint / 2005 weapon of 4000
+PASS HINT CARD texts: Tiếp tục / Đã hiểu buttons, mentor + rival lines, answer template
+PASS HINT CARD texts: never "bé", no old potion / "Bí kíp" wording
+PASS HINT CARD MathGen.steps: all 1200 sampled problems (grades 1-5) have walkthrough lines (0 without)
+PASS HINT CARD MathGen.steps: the final line of the walkthrough shows the answer (0 of 1200 do not)
+PASS HINT CARD MathGen.steps: the hint lines never contain the final answer (0 of 1200 leak)
+TABLE HINT CARD MathGen.steps: 0 of 1200 problems have no hint lines (the card then says "tự nghĩ nhé" and is not spent)
+TABLE === STEPS ===
+PASS MathGen.steps: 6400 problems (grades 1-5, 8 stages, mob + boss): 2-4 lines, the last has the answer, hints never show it, lines <= 60 chars, no undefined/NaN, every "a op b = c" is true (12016 checked)
+PASS MathGen.steps coverage: all 140 templates (14+16+19+23+23 mob, boss-only the rest) were sampled
+PASS MathGen.steps: no problem needed the generic fallback walkthrough (0)
+PASS MathGen.steps hand-written expectations: 17 of 17 match exactly (lines, answer string, hint)
+TABLE === DEVICE TIER ===
+PASS perftier: PERF_TIER_MAKE is a self-contained function (its source is shipped into the render worker)
+PASS perftier: no DOM / storage access inside (pure)
+PASS perftier: ?tier=low|mid|high is parsed (any case)
+PASS perftier: no / unknown ?tier= gives no override
+PASS perftier: hardware prior is +1 (>= 8 cores, >= 4 GB) / -1 (<= 4 cores or <= 2 GB) / 0 (unknown or average)
+PASS perftier: score well below / between / well above the thresholds = high / mid / low
+PASS perftier: a strong / weak prior never overrides a clear measurement
+PASS perftier: right at a threshold the prior breaks the tie (strong -> faster tier, weak -> slower tier)
+PASS perftier: no usable score = mid
+PASS perftier: a slower device (bigger score) never gets a faster tier
+PASS perftier: start FPS high 60, mid 30, low 30 (every tier aims at >= 30)
+PASS perftier: cache round-trip keeps tier / score / cost and is fresh
+PASS perftier: a cached tier older than MAX_AGE is stale (start value only)
+PASS perftier: a very different backing size makes the cache stale, a small change does not
+PASS perftier: garbage / another version / unknown tier = no cache
+PASS perftier: ?tier= wins over the cache and skips the benchmark
+PASS perftier: a fresh cache starts at once (no benchmark)
+PASS perftier: a stale cache starts with its tier but measures again
+PASS perftier: first launch = mid + benchmark
+PASS perftier: refine demotes high -> mid when the real cost is > 9 ms
+PASS perftier: refine demotes mid -> low only above 24 ms
+PASS perftier: refine promotes on clear evidence (low < 9 ms -> mid, mid < 4 ms -> high)
+PASS perftier: too few frames / no data = unchanged
+PASS perftier: high tier, calm, cost 4 ms: 30 -> 60
+PASS perftier: 60 is only for the high tier
+PASS perftier: 60 needs a calm stretch and no lock-out
+PASS perftier: 60 not while the page lags (back-pressure) or the cost is over the entry limit
+PASS perftier: 60 is kept through hitches and left only after HOT_FRAMES frames over the limit
+PASS perftier: 60 is left when the page stays behind, not for a one-off stall
+PASS perftier: 60 <-> 30 hysteresis band is wide enough (9 ms)
+PASS perftier: 30 holds to ~27 ms, then 20, 15 only above 34 ms
+PASS perftier: climbing back needs a clearly lower cost (no flapping)
+PASS perftier: a noisy 4-16 ms cost trace never moves a 30 FPS device (changes: 0)
+PASS perftier: a 1-9 ms cost trace never moves a 60 FPS device (changes: 0)
+PASS boost: the cast window runs from the orb start to ~0.15 s after it has arrived
+PASS boost: no orb / not started yet = no window
+PASS boost: a correct answer (out.kind hit) opens the attack window for HIT_WIN seconds
+PASS boost: wrong / dodge / fade outcomes are not boosted
+PASS boost: the attack window covers the combo, hold, dash, impact and rebound (about 2.0 - 2.7 s: the round ends at ~2.5 s)
+PASS attack timeline: ONE lunge constant (the hold after the up-swing); the boost window still covers the hit + 1.3 s to the next round
+PASS boost: an attack window at 60 whose impact frames are 20 ms stays at 60 to its end (no 60 -> 30 switch at the impact)
+PASS boost: the attack window records its peak (slowest 20 % of frames) beside its mean
+PASS boost: ... and the next attack window, whose impact did not fit a 60 slot, runs at 30 from its first frame to its last
+PASS boost: a held attack window keeps its rate even when the governor steps down inside it (the step waits for the window end)
+PASS boost: ... and the governor rate applies right after the window
+PASS boost: no attack measured yet, steady cost 8 ms: the impact (~12.8 ms) would not fit 60 -> the window is held at 30
+PASS boost: mid tier, calm cost 3 ms -> the attack window runs at 60 from its first frame
+PASS boost: frames of 6 ms keep the boost
+PASS boost: after the window the tier cap (30) is back
+PASS boost: steady cost 20 ms (does not fit a 16.7 ms slot) -> no boost, 30 holds
+PASS boost: a cap of 60 is tried first (the governor already judged it fine; no measurement of this window kind yet)
+PASS boost: ... and a 60 cap whose attack frames (25 ms) do not fit drops to 30 for the rest of the window
+PASS boost: ... and is back at 60 right after the window (no lock-out, the governor is untouched)
+PASS boost: the next window uses the measured mean (25 ms), not the cost guess: held at 30 from its first frame
+PASS boost: a 60 cap whose window mean is 15 ms (boss frames) keeps 60 (only a mean over 19 ms gives it up)
+PASS boost: high tier, cheap frames: 60 through the attack
+PASS boost: not dropped before BOOST_N frames have been seen
+PASS boost: mean of the last BOOST_N frames over BOOST_ABORT -> falls back to 30 for the rest of the window
+PASS boost: and stays at 30 until the window ends
+PASS boost: no new boost inside the cool-down after an abort (measured window cost ~22 ms also says no)
+PASS boost: on a 60 cap the cool-down after an aborted attack does not hold the next cast window at 30
+PASS boost: a page that stays behind (back-pressure) ends the boost
+PASS boost: the measured mean (5 ms) of the last attack window replaces the steady-cost guess (20 ms)
+PASS boost: casts and attacks keep separate estimates
+PASS perftier: high tier keeps 60 through repeated attack bursts (5 / 9 / 17 ms frames; drops: 0)
+PASS perftier: sustained ~21 ms frames still leave 60
+PASS perftier: a short burst of slow frames (3 frames over 27 ms) does not drop 30
+PASS perftier: SLOW_FRAMES frames over the step: 30 -> 20 / 15
+PASS perftier: a low device with 38 ms impact frames (10 frames every 3 s, 14 ms otherwise) holds 30 (changes: 0)
+TABLE === EMOTION BUBBLES ===
+PASS emotions: the worker exposes its pure helpers
+PASS emotions: the 16 troll emotions with their Vietnamese names (16)
+PASS emotions: every emotion has its art (bubble + effects + eyes + mouth)
+PASS emotions: every row of the event table names a real emotion, a target, a delay >= 0 and a hold > 0
+PASS emotions: orbShatter -> the enemy is "Hoảng hồn" at once
+PASS emotions: a Siêu tốc hit -> the enemy "Choáng váng", then the hero "Cười đểu"
+PASS emotions: the cast -> the enemy "Mưu mô"
+PASS emotions: an unknown event does nothing
+PASS emotions: the bubble is always inside the screen, under the HP cards, above the answer panel (0 violations)
+PASS emotions: with room, the tail tip lands exactly on the character
+PASS emotions: tail-left bubble sits to the right of its tip, tail-right bubble to the left of it
+PASS emotions: hero bubble has the tail on the right (body to his left, clear of the question orb), enemy bubble the tail on the left
+PASS damage number: 80 px (slow) .. 151 px (Siêu tốc), the weak hit 54 px (was 59 .. 112 / 40)
+TABLE === MUSIC ===
+PASS MUSIC: window.Music exposes scene / jingle / duck / stop / setEnabled / setContext
+PASS MUSIC: Music.busy(on) exists (cast / orb animation: renders and prefetch wait)
+PASS MUSIC: all calls are safe no-ops without an AudioContext, and nothing is rendered before the first gesture
+PASS MUSIC: tracks overworld, field, battle, boss, final
+PASS MUSIC: 25 tracks (5 scenes x 5 worlds): loop 30..60 s (31.6..45.7 s), bars of 16 sixteenths, notes in range
+PASS MUSIC: world 1..5 differ in key / tempo (92D major, 95.7E major, 99.4F# major, 94.8G major, 101.2A major)
+TABLE MUSIC tracks (world 1): overworld 92 bpm D major 16 bars 41.7 s ## field 108 bpm G major 16 bars 35.6 s ## battle 152 bpm A minor 24 bars 37.9 s ## boss 138 bpm B harmonic minor 20 bars 34.8 s ## final 126 bpm E minor 24 bars 45.7 s
+PASS MUSIC: jingles win / lose / chest / levelup are 1.5..3.5 s and end inside their buffer
+SUMMARY pass=638 fail=0  (112282 ms)
+PASS MUSIC: battle w2 renders a mono 22050 Hz buffer of exactly the loop length (803441 / 803441 frames)
+PASS MUSIC: rendered loop is audible and clean (peak 0.63, rms 0.12, no NaN)
+PASS MUSIC: loop seam is continuous (seam jump 0.01 vs max step 0.35)
+PASS MUSIC: win jingle renders 57330 frames (2.6 s)
+TABLE MUSIC render time (ms, this machine): {"battle:2":3758,"j:win":13,"overworld:1":169,"field:1":180,"boss:1":276,"final:1":297}
+PASS MUSIC: LRU keeps at most 4 rendered tracks (4 cached, 11.5 MB)
+PASS MUSIC: scene("field", 3) starts the looping source
+PASS MUSIC: same scene again is a no-op
+PASS MUSIC: duck(true) is recorded
+PASS MUSIC: a scene change clears the duck
+PASS MUSIC: setEnabled(false) stops the loop
+PASS MUSIC: setEnabled(true) resumes the wanted scene
+PASS MUSIC: stop() clears the scene
+PASS MUSIC: segmented runtime render (2 s of notes per suspend step) equals the one-graph render (max diff 6.0e-8)
+TABLE MUSIC render boss w1: one graph 2792 ms, segmented 224 ms (this machine)
+PASS MUSIC CACHE: record key = track:world@hash(renderer + composition); an edited note or a new version gives another key
+PASS MUSIC CACHE: first request renders (nothing stored yet)
+PASS MUSIC CACHE: the render is stored as Int16 PCM (1.44 MB = 2 bytes/sample, half of Float32)
+PASS MUSIC CACHE: memory miss => IndexedDB hit equals the render within Int16 quantisation (max diff 1.5e-5, 753846 frames)
+TABLE MUSIC CACHE field w2: render 133 ms -> load from IndexedDB 12 ms
+PASS MUSIC CACHE: chunked Int16 -> Float32 conversion (several time slices) gives the same samples (max diff 1.5e-5)
+PASS MUSIC CACHE: cap of 3 loops evicts the least recently USED (a hit refreshes it)
+PASS MUSIC CACHE: LRU keeps exactly 3 loops, the jingle is never evicted
+PASS MUSIC CACHE: a new version misses, re-renders and replaces the stale record of that track
+PASS MUSIC CACHE: IndexedDB disabled => still renders the loop, nothing stored, no error
+PASS MUSIC CACHE: IndexedDB open() throws => still renders the loop, nothing stored, no error
+PASS MUSIC CACHE: IndexedDB open() fails => still renders the loop, nothing stored, no error
+PASS MUSIC CACHE: IndexedDB quota (every transaction throws) => still renders the loop, nothing stored, no error
+PASS MUSIC CACHE: IndexedDB open() never answers => still renders the loop, nothing stored, no error
+PASS MUSIC CACHE: no manifest (APK) => no file request at all (fileOk null), runtime render
+PASS MUSIC PREFETCH: memory full + failing IndexedDB store => every track is prefetched (rendered) once, never again (renders 1/1/1 for battle:4, boss:4, overworld:4)
+PASS MUSIC FILES: manifest lists all 25 loops + 4 jingles
+PASS MUSIC FILES: total 5.1 MB (aim <= 6 MB)
+PASS MUSIC FILES: all 29 .ogg exist, decode, and match the composition length (stale files => rerun tools/render_music.py)
+PASS MUSIC FILES: loader prefers the shipped file (boss w5: 697233 / 697233 frames, source file)
+PASS MUSIC FILES: decoded loop seam is continuous (seam jump 0.02 vs max step 0.50)
+PASS MUSIC FILES: jingle chest loaded (file, 2.20 s)
+PASS MUSIC FILES: missing files => falls back to the runtime render (render)
+SUMMARY pass=673 fail=0  (131120 ms)

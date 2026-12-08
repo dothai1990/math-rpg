@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Xem thử đòn đánh - Vương Quốc Số Học</title>
+<link rel="stylesheet" href="css/game.css">
+<link rel="stylesheet" href="css/intro.css">
+<style>
+  /* attack preview page: the REAL game (same render worker, game.js, css, assets) in its debug battle mode (?debug&auto=battle&pv=1), driven by a control bar.
+     The save is never touched: ?auto= runs use an in-memory save and never read or write localStorage (see game.js: persist / saveSession / noteSeen / tier cache are all skipped under AUTO). */
+  body { padding-bottom: var(--pvbar, 0px); }
+  #pvbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 100000; background: rgba(24, 16, 44, 0.94); color: #fff; font: 12px/1.3 "Segoe UI", Roboto, sans-serif; padding: 4px 8px 6px; touch-action: manipulation; border-top: 2px solid #b197fc; }
+  #pvbar .row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 2px 0; }
+  #pvbar .grp { display: flex; align-items: center; gap: 3px; }
+  #pvbar .lbl { color: #ffd43b; margin-right: 2px; white-space: nowrap; }
+  #pvbar button, #pvbar select, #pvbar a.pvb { font: 12px "Segoe UI", Roboto, sans-serif; padding: 4px 9px; border-radius: 6px; border: 1px solid #6f55b8; background: #3b2a66; color: #fff; text-decoration: none; cursor: pointer; white-space: nowrap; min-height: 26px; }
+  #pvbar button.on { background: #ffd43b; color: #2b1a4a; border-color: #ffd43b; font-weight: bold; }
+  #pvbar button.go { background: #51cf66; color: #12331a; border-color: #51cf66; font-weight: bold; }
+  #pvbar select { padding: 3px 4px; max-width: 150px; }
+  #pvbar input[type=range] { flex: 1 1 160px; min-width: 120px; height: 22px; accent-color: #ffd43b; }
+  #pvbar .num { font: 12px Consolas, "Courier New", monospace; color: #c5f6fa; white-space: nowrap; }
+  #pvbar .bad { color: #ff8787; font-weight: bold; }
+  #pvbar .ok { color: #8ce99a; }
+  #pvgraph { width: 250px; height: 54px; background: #0e0a1c; border: 1px solid #6f55b8; border-radius: 4px; display: block; }
+  #pvbar .emobtns { display: flex; flex-wrap: nowrap; gap: 3px; overflow-x: auto; flex: 1 1 100%; padding-bottom: 2px; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
+  #pvbar .emobtns button { padding: 3px 7px; min-height: 24px; flex: none; font-size: 12px; }
+  #pvbar .emobtns button:active { background: #ffd43b; color: #2b1a4a; }
+  #pvbar .emomap { font: 11px/1.35 Consolas, "Courier New", monospace; color: #c5f6fa; white-space: pre-wrap; max-height: 96px; overflow-y: auto; flex: 1 1 100%; }
+  @media (min-width: 1150px) { #pvbar .emobtns { flex-wrap: wrap; overflow-x: visible; } }
+  #pvbar.min .full { display: none; }
+  #pvmsg { color: #ffa8a8; }
+</style>
+</head>
+<body>
+
+<!-- the game's own markup (copy of index.html: game.js looks these ids up). If index.html's markup changes, update this block too. -->
+<div id="stage">
+  <canvas id="cv"></canvas>
+  <div id="ui">
+    <section id="scr-title" class="screen"></section>
+    <section id="scr-hero" class="screen"></section>
+    <section id="scr-stages" class="screen"></section>
+    <div id="hud" class="layer hidden">
+      <div class="hud-portrait" id="hud-portrait"></div>
+      <div class="hud-main">
+        <div class="hud-lv" id="hud-lv">Lv 1</div>
+        <div class="bar hp"><i id="hud-hp-fill"></i><b id="hud-hp-txt"></b></div>
+        <div class="bar xp"><i id="hud-xp-fill"></i></div>
+      </div>
+      <button class="hud-chip" id="hud-hint" title="Thẻ Gợi Ý">🃏 2</button>
+      <div class="hud-chip" id="hud-weapon"></div>
+      <div class="hud-stage" id="hud-stage"></div>
+      <div class="hud-shards" id="hud-shards"></div>
+      <button class="hud-btn" id="hud-bag" title="Túi đồ">🎒</button>
+      <button class="hud-btn" id="hud-menu" title="Menu">⏸</button>
+    </div>
+    <div id="battle" class="layer hidden">
+      <div class="bt-card bt-player">
+        <div class="bt-icon" id="bt-hero-icon"></div>
+        <div class="bt-info">
+          <div class="bt-name" id="bt-pname"></div>
+          <div class="bar hp"><i id="bt-php"></i><b id="bt-phtxt"></b></div>
+        </div>
+      </div>
+      <div id="bt-banner" class="hidden"></div>
+      <div class="bt-combo hidden" id="bt-combo"></div>
+      <div class="bt-speed" id="bt-speed"></div>
+      <div class="bt-badge hidden" id="bt-badge"></div>
+      <div class="bt-card bt-enemy">
+        <div class="bt-info">
+          <div class="bt-name" id="bt-ename"></div>
+          <div class="bar hp enemy"><i id="bt-ehp"></i><b id="bt-ehtxt"></b></div>
+        </div>
+      </div>
+      <button class="btn small ghost" id="bt-flee">Chạy 🏃</button>
+      <div id="bt-pop"></div>
+      <div class="bt-panel">
+        <div class="bt-q">
+          <div id="bt-attack"></div>
+          <div id="bt-question"></div>
+          <div id="bt-hint"></div>
+          <div class="bt-ans-row">
+            <div id="bt-answer"></div>
+            <button class="btn small green" id="bt-hint-btn" title="Thẻ Gợi Ý (phím P)">🃏 Gợi Ý 2</button>
+          </div>
+          <div class="timer"><i id="bt-timer"></i><b id="bt-time"></b></div>
+          <div id="bt-feedback" class="hidden"></div>
+        </div>
+        <div class="numpad" id="numpad"></div>
+      </div>
+    </div>
+    <div id="modals"></div>
+    <div id="toast" class="hidden"></div>
+  </div>
+</div>
+
+<div id="pvbar" class="hidden-until-ready"></div>
+
+<script>
+(function () {
+  'use strict';
+  /* ---- 1. the URL must be the game's debug battle (otherwise the real game would boot on the player's save): redirect to the defaults BEFORE any game script is loaded ---- */
+  var DEF = 'debug&auto=battle&pv=1&async&hero=H02&el=fire&stage=0&tier=high&combo=5&frac=0.1';
+  var q0 = new URLSearchParams(location.search);
+  if (!q0.has('debug') || q0.get('auto') !== 'battle' || !q0.has('pv')) {
+    location.replace(location.href.split(/[?#]/)[0] + '?' + DEF);
+    return;
+  }
+  /* ---- 2. load the real game scripts, in index.html's order (no music: it is not part of the attack and renders into IndexedDB) ---- */
+  var LIST = ['js/perftier.js', 'js/math.js', 'js/balance.js', 'js/story.js', 'js/render-worker.js', 'js/cast/part-0.js', 'js/cast/part-a.js', 'js/cast/part-b.js', 'js/cast/part-c.js', 'js/cast/part-d.js',
+    'js/overworld.js', 'js/intro.js', 'js/game.js'];
+  var bar = document.getElementById('pvbar');
+  var errs = [];
+  window.addEventListener('error', function (e) { errs.push(String(e && e.message || e)); if (errs.length > 3) errs.shift(); });
+  /* the frame hook must exist before the worker starts presenting */
+  var recent = [], lastT = 0, atk = null, lastAtk = null, ATK_END = 2.85, CHOP0 = 0.86, CHOP1 = 1.36, nAtk = 0;   // (set from PerfTier in start(): the attack window, and the lunge start -> hit + 0.14)
+  var S = { frac: parseFloat(q0.get('frac') || '0.1'), combo: parseInt(q0.get('combo') || '5', 10), el: q0.get('el') || 'fire', speed: parseFloat(q0.get('speed') || '1') || 1, loop: q0.get('loop') !== '0', paused: false,
+    emoAuto: q0.get('emo') !== '0' && q0.get('emo') !== 'off',   // (?emo=0: bubbles ready but no auto play; ?emo=off: the feature is not even switched on = the fps baseline)
+    emoWho: q0.get('emt') === 'enemy' ? 'enemy' : 'hero' };   // emotion bubbles: auto = the default mapping during the replayed attack; emoWho = target of the buttons
+  var emoMap = null, emoLastC = -1, emoLastN = 0;
+  (function () {   // the render worker answers {type:'emomap'} (its event -> emotion table) once emotions are switched on: listen to it, the table is shown under the buttons
+    var W0 = window.Worker;
+    if (!W0) return;
+    window.Worker = function (u, o) { var w = new W0(u, o); w.addEventListener('message', function (e) { if (e.data && e.data.type === 'emomap') { emoMap = e.data; showMap(); } }); return w; };
+    window.Worker.prototype = W0.prototype;
+  })();
+  var G = null, GM = null, seeking = null;
+  window.__onPresent = function (t) {
+    var gap = lastT ? t - lastT : 0;
+    lastT = t;
+    var now = Date.now();
+    recent.push([now, gap]);
+    while (recent.length && now - recent[0][0] > 3200) recent.shift();
+    if (atk && G && !S.paused && !seeking) {
+      var c = G.clock - GM.atkT0;
+      if (c >= 0 && c <= ATK_END) {
+        atk.n++;
+        if (atk.firstT === 0) atk.firstT = t;
+        atk.lastT = t;
+        if (gap > 0) {
+          if (gap > atk.worst) { atk.worst = gap; atk.worstC = c; }
+          if (gap > 20) atk.over20++;
+          if (gap > 34) atk.over33++;
+          if (c >= CHOP0 && c <= CHOP1 && gap > atk.chopWorst) { atk.chopWorst = gap; atk.chopC = c; }
+        }
+      } else if (c > ATK_END) finishAttack();
+    }
+    if (S.emoAuto && G && GM && nAtk > 0) autoEmo();
+  };
+  /* the replayed attack's events (seconds after the answer; the real game will send the same {type:'emoev'} at the same moments): the render worker's table (EMO_RULES) decides who shows what.
+     t0 is back-dated by how late this frame is, so a scrub / fast-forward lands on the right pose. */
+  function evTimes() {
+    var hit = (typeof PerfTier !== 'undefined' ? PerfTier.COMBO_LUNGE : 0.86) + 0.36, fast = S.frac <= 0.15, e = [['orbShatter', 0.225]];
+    if (fast) e.push(['hitFast', hit]); else if (S.combo >= 5) e.push(['comboHigh', hit]);
+    e.push(['castStart', hit + 1.3]);
+    return e;
+  }
+  function autoEmo() {
+    var c = G.clock - GM.atkT0;
+    if (emoLastN !== nAtk) { emoLastN = nAtk; emoLastC = -1; }
+    if (c < emoLastC) emoLastC = -1;
+    if (c === emoLastC) return;
+    evTimes().forEach(function (ev) { if (ev[1] > emoLastC && ev[1] <= c) GM.post({ type: 'emoev', ev: ev[0], t0: G.clock - (c - ev[1]) }); });
+    emoLastC = c;
+  }
+  function finishAttack() {
+    if (!atk) return;
+    if (atk.n < 20) { atk = null; return; }   // cut short (replay / scrub): not a measurement
+    var span = (atk.lastT - atk.firstT) / 1000;
+    atk.fps = span > 0 ? (atk.n - 1) / span : 0;
+    lastAtk = atk;
+    atk = null;
+  }
+  function load(i) {
+    if (i >= LIST.length) { start(); return; }
+    var s = document.createElement('script');
+    s.src = LIST[i];
+    s.onload = function () { load(i + 1); };
+    s.onerror = function () { errs.push('thiếu ' + LIST[i]); load(i + 1); };
+    document.body.appendChild(s);
+  }
+  load(0);
+
+  /* ---- 3. the control bar ---- */
+  function el(tag, attrs, kids) {
+    var e = document.createElement(tag), k;
+    for (k in (attrs || {})) { if (k === 'text') e.textContent = attrs[k]; else if (k.indexOf('on') === 0) e.addEventListener(k.slice(2), attrs[k]); else e.setAttribute(k, attrs[k]); }
+    (kids || []).forEach(function (c) { if (c) e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+    return e;
+  }
+  function setUrl(k, v) {   // keep the URL in step with the controls (a reload keeps them)
+    var u = new URLSearchParams(location.search);
+    u.set(k, v);
+    try { history.replaceState(null, '', '?' + u.toString()); } catch (e) { /* ignore */ }
+  }
+  function reloadWith(k, v) {
+    var u = new URLSearchParams(location.search);
+    u.set(k, v);
+    if (k === 'stage') { if (/^b/.test(v)) { u.set('stage', v.slice(1)); u.set('boss', '1'); } else u.delete('boss'); }
+    location.search = '?' + u.toString();
+  }
+  var ui = {};
+  var LABELS = [['Siêu tốc', 0.1], ['Nhanh', 0.3], ['Tốt', 0.55], ['Chậm', 0.85]];
+  var SPEEDS = [0.1, 0.25, 0.5, 1];
+  var COMBOS = [1, 3, 5];
+  var ELNAME = { fire: 'Lửa', water: 'Nước', leaf: 'Lá', ice: 'Băng', dark: 'Bóng tối', poison: 'Độc', lightning: 'Sấm' };
+
+  /* ---- emotion bubbles: 16 troll emotions, target (hero / enemy), auto mapping ---- */
+  var EMO = [['tongue', 'Lêu lêu'], ['smug', 'Cười đểu'], ['derp', 'Ngơ ngác'], ['side', 'Liếc xéo'], ['rofl', 'Cười lăn lộn'], ['scared', 'Hoảng hồn'], ['dizzy', 'Choáng váng'], ['sulk', 'Hờn dỗi'],
+    ['disdain', 'Khinh khỉnh'], ['cry', 'Ăn vạ'], ['greedy', 'Thèm thuồng'], ['giveup', 'Bó tay'], ['sly', 'Mưu mô'], ['shock', 'Sốc toàn tập'], ['sleepy', 'Ngủ gật'], ['crow', 'Gáy đắc thắng']];
+  var EMO_AUTO_WARM = [['scared', 'enemy'], ['dizzy', 'enemy'], ['smug', 'hero'], ['rofl', 'hero'], ['sly', 'enemy']];   // what the auto mapping needs, built first
+  function emoWarmAll() {   // while the page is idle: the auto set first, then all 16 for the current target (built as idle work, never inside an attack)
+    if (!GM || !GM.post) return;
+    var l = EMO_AUTO_WARM.slice();
+    EMO.forEach(function (e) { l.push([e[0], S.emoWho]); });
+    GM.post({ type: 'emowarm', list: l });
+  }
+  function emoNow(id) {
+    if (!GM || !GM.post) return;
+    GM.post({ type: 'emote', who: S.emoWho, id: id, t0: G.clock - (S.paused ? 0.5 : 0), hold: 1.5 });   // (paused: back-dated into its hold, so the frozen frame shows it)
+  }
+  function showMap() {
+    if (!ui.map || !emoMap) return;
+    var t = '';
+    Object.keys(emoMap.rules).forEach(function (ev) { t += ev + ': ' + emoMap.rules[ev].map(function (r) { return (r.who === 'hero' ? 'nhân vật' : 'quái') + ' ' + (emoMap.names[r.emo] || r.emo) + ' (+' + r.delay + ' s)'; }).join(', ') + '\n'; });
+    ui.map.textContent = 'Bảng sự kiện -> biểu cảm (trong worker, EMO_RULES). Tự động phát: orbShatter, hitFast / comboHigh, castStart.\n' + t;
+  }
+  function group(label, items) { return el('div', { 'class': 'grp' }, [el('span', { 'class': 'lbl', text: label })].concat(items)); }
+  function btnSet(list, textOf, isOn, onPick) {
+    var bs = list.map(function (v) { var b = el('button', { text: textOf(v), onclick: function () { onPick(v); refreshBtns(); } }); b._v = v; return b; });
+    bs.refresh = function () { bs.forEach(function (b) { b.className = isOn(b._v) ? 'on' : ''; }); };
+    return bs;
+  }
+  var sets = [];
+  function refreshBtns() { sets.forEach(function (s) { s.refresh(); }); ui.loop.className = S.loop ? 'on' : ''; ui.loop.textContent = S.loop ? '🔁 Tự lặp: BẬT' : '🔁 Tự lặp: TẮT'; ui.pause.className = S.paused ? 'on' : ''; ui.pause.textContent = S.paused ? '▶ Tiếp' : '⏸ Dừng'; if (ui.emoAuto) { ui.emoAuto.className = S.emoAuto ? 'on' : ''; ui.emoAuto.textContent = S.emoAuto ? '💬 Tự động theo trận: BẬT' : '💬 Tự động theo trận: TẮT'; } }
+  function selectOf(values, labelOf, cur, onPick) {
+    var s = el('select', { onchange: function () { onPick(s.value); } });
+    values.forEach(function (v) { var o = el('option', { value: v, text: labelOf(v) }); if (String(v) === String(cur)) o.selected = true; s.appendChild(o); });
+    return s;
+  }
+
+  function currentC() { return G && GM && nAtk > 0 ? G.clock - GM.atkT0 : 0; }
+  function replay(keepHold) {
+    if (!GM) return;
+    if (atk) finishAttack();
+    if (GM.post) GM.post({ type: 'emoteClear' });
+    GM.replayAttack({ frac: S.frac, combo: S.combo, el: S.el });
+    nAtk++;
+    atk = { n: 0, firstT: 0, lastT: 0, worst: 0, worstC: 0, over20: 0, over33: 0, chopWorst: 0, chopC: 0, fps: 0, id: nAtk };
+    if (!keepHold) { S.paused = false; GM.setHold(0); }
+    refreshBtns();
+  }
+  function pause(on) {
+    S.paused = on;
+    GM.setHold(on ? G.clock : 0);
+    refreshBtns();
+  }
+  /* go to combo time c: forward = let the game run (fast) to there, backward = replay and run to there; ends paused on that frame */
+  function seek(c) {
+    c = Math.max(0, Math.min(ATK_END, c));
+    var cur = currentC();
+    var snd = GM.save.sound;
+    if (c < cur - 0.0005 || !atk && !lastAtk) { var h0 = GM.holdAt; replay(true); }
+    S.paused = true;
+    GM.setHold(GM.atkT0 + c);
+    seeking = { c: c, sound: snd };
+    if (GM.save.sound !== false) GM.save.sound = false;   // no burst of sounds while it fast-forwards
+    GM.setSpeed(Math.max(S.speed, 8));
+    refreshBtns();
+  }
+  function endSeek() {
+    if (!seeking) return;
+    GM.save.sound = seeking.sound;
+    seeking = null;
+    GM.setSpeed(S.speed);
+  }
+  function step(dir) {
+    if (!S.paused) pause(true);
+    var c = currentC();
+    if (dir > 0) GM.setHold(GM.holdAt + 1 / 60);
+    else seek(c - 1 / 60);
+  }
+  function setSpeed(v) { S.speed = v; setUrl('speed', String(v)); if (!seeking) GM.setSpeed(v); }
+
+  function buildBar() {
+    var heroes = GM.cast.heroes;
+    ui.replay = el('button', { 'class': 'go', text: '▶ Đánh', onclick: function () { replay(false); } });
+    ui.loop = el('button', { onclick: function () { S.loop = !S.loop; setUrl('loop', S.loop ? '1' : '0'); refreshBtns(); } });
+    ui.pause = el('button', { onclick: function () { pause(!S.paused); } });
+    ui.back = el('button', { text: '◀ 1 khung', onclick: function () { step(-1); } });
+    ui.fwd = el('button', { text: '1 khung ▶', onclick: function () { step(1); } });
+    ui.scrub = el('input', { type: 'range', min: '0', max: String(ATK_END), step: '0.01', value: '0' });
+    ui.scrubDown = false;
+    ui.scrub.addEventListener('input', function () { ui.scrubDown = true; seek(parseFloat(ui.scrub.value)); });
+    ui.scrub.addEventListener('change', function () { ui.scrubDown = false; });
+    ui.scrub.addEventListener('pointerup', function () { ui.scrubDown = false; });
+    ui.clock = el('span', { 'class': 'num', text: 'c = 0.00 s' });
+    ui.min = el('button', { text: '▼ Thu gọn', onclick: function () { bar.classList.toggle('min'); ui.min.textContent = bar.classList.contains('min') ? '▲ Mở' : '▼ Thu gọn'; fitBar(); } });
+    ui.fps = el('span', { 'class': 'num', text: 'FPS --' });
+    ui.last = el('div', { 'class': 'num', text: 'Đòn vừa rồi: --' });
+    ui.msg = el('span', { id: 'pvmsg' });
+    ui.graph = el('canvas', { id: 'pvgraph', width: '500', height: '108' });
+
+    var spd = btnSet(SPEEDS, function (v) { return v + '×'; }, function (v) { return S.speed === v; }, setSpeed);
+    var ans = btnSet(LABELS, function (v) { return v[0]; }, function (v) { return S.frac === v[1]; }, function (v) { S.frac = v[1]; setUrl('frac', String(v[1])); });
+    var cmb = btnSet(COMBOS, function (v) { return String(v); }, function (v) { return S.combo === v; }, function (v) { S.combo = v; setUrl('combo', String(v)); });
+    sets = [spd, ans, cmb];
+
+    var u = new URLSearchParams(location.search);
+    var tier = selectOf(['low', 'mid', 'high'], function (v) { return v; }, u.get('tier') || 'high', function (v) { reloadWith('tier', v); });
+    var rnd = selectOf(['auto', 'bitmap', 'transfer'], function (v) { return v === 'auto' ? 'Tự động' : v === 'bitmap' ? 'bitmap (như APK)' : 'transfer (PC)'; }, u.get('render') || 'auto', function (v) { if (v === 'auto') { var uu = new URLSearchParams(location.search); uu.delete('render'); location.search = '?' + uu.toString(); } else reloadWith('render', v); });
+    var hero = selectOf(heroes, function (id) { return id + ' ' + (GM.cast.name[id] || ''); }, u.get('hero') || 'H02', function (v) { reloadWith('hero', v); });
+    var els = selectOf(Object.keys(ELNAME), function (k) { return ELNAME[k]; }, S.el, function (v) { S.el = v; setUrl('el', v); });
+    var stages = [];
+    for (var w = 1; w <= 5; w++) { stages.push(String((w - 1) * 8)); stages.push('b' + ((w - 1) * 8 + 7)); }
+    var curStage = (u.get('boss') ? 'b' : '') + (u.get('stage') || '0');
+    var enemy = selectOf(stages, function (v) { var b = /^b/.test(v), n = parseInt(b ? v.slice(1) : v, 10); return 'Thế giới ' + (Math.floor(n / 8) + 1) + (b ? ': trùm' : ': quái'); }, curStage, function (v) { reloadWith('stage', v); });
+
+    bar.appendChild(el('div', { 'class': 'row' }, [el('a', { 'class': 'pvb', href: 'index.html', text: '◀ Về game' }), ui.replay, ui.loop, ui.pause, el('span', { 'class': 'full' }, [ui.back, ' ', ui.fwd]), ui.scrub, ui.clock, ui.fps, ui.min]));
+    bar.appendChild(el('div', { 'class': 'row full' }, [group('Tốc độ phát', spd), group('Trả lời', ans), group('Combo', cmb), group('Hệ', [els]), group('Kẻ địch', [enemy]), group('Nhân vật', [hero]), group('Máy', [tier]), group('Vẽ', [rnd])]));
+    bar.appendChild(el('div', { 'class': 'row full' }, [ui.graph, el('div', {}, [ui.last, ui.msg])]));
+    var tgt = btnSet(['hero', 'enemy'], function (v) { return v === 'hero' ? 'Nhân vật' : 'Quái'; }, function (v) { return S.emoWho === v; }, function (v) { S.emoWho = v; setUrl('emt', v); emoWarmAll(); });
+    sets.push(tgt);
+    ui.emoAuto = el('button', { onclick: function () { S.emoAuto = !S.emoAuto; setUrl('emo', S.emoAuto ? '1' : '0'); emoLastC = -1; if (!S.emoAuto && GM.post) GM.post({ type: 'emoteClear' }); refreshBtns(); } });
+    ui.emoClear = el('button', { text: '✖', title: 'Tắt bong bóng', onclick: function () { if (GM.post) GM.post({ type: 'emoteClear' }); } });
+    ui.emoInfo = el('button', { text: 'Bảng', title: 'Bảng sự kiện -> biểu cảm', onclick: function () { ui.map.style.display = ui.map.style.display === 'none' ? '' : 'none'; fitBar(); } });
+    ui.map = el('div', { 'class': 'emomap', style: 'display:none' });
+    ui.emoBtns = el('div', { 'class': 'emobtns' }, EMO.map(function (e) { return el('button', { text: e[1], title: e[0], onclick: function () { emoNow(e[0]); } }); }));
+    bar.appendChild(el('div', { 'class': 'row full' }, [group('Biểu cảm', tgt), ui.emoAuto, ui.emoClear, ui.emoInfo, ui.emoBtns, ui.map]));
+    if (window.innerHeight < 520) { bar.classList.add('min'); ui.min.textContent = '▲ Mở'; }   // a phone in landscape: start collapsed (the game uses the whole screen)
+    refreshBtns();
+    fitBar();
+  }
+  function fitBar() {   // desktop / tall windows: the game sits ABOVE the bar; a short (phone) window: the bar overlays the game's bottom (collapse it with the button)
+    var h = bar.offsetHeight;
+    var reserve = window.innerHeight - h >= 400 ? h : 0;
+    window.__PV_BAR = reserve;
+    document.body.style.setProperty('--pvbar', reserve + 'px');
+    window.dispatchEvent(new Event('resize'));
+  }
+  window.addEventListener('resize', function () { if (!ui.min) return; clearTimeout(fitBar.t); fitBar.t = setTimeout(function () { var h = bar.offsetHeight, r = window.innerHeight - h >= 400 ? h : 0; if (r !== window.__PV_BAR) fitBar(); }, 120); });
+
+  function drawGraph() {
+    var cv = ui.graph, g = cv.getContext('2d'), W = cv.width, H = cv.height, now = Date.now(), MAXMS = 50, y = function (ms) { return H - Math.min(ms, MAXMS) / MAXMS * (H - 4); };
+    g.fillStyle = '#0e0a1c'; g.fillRect(0, 0, W, H);
+    g.lineWidth = 1; g.setLineDash([6, 4]);
+    g.strokeStyle = '#51cf66'; g.beginPath(); g.moveTo(0, y(16.7)); g.lineTo(W, y(16.7)); g.stroke();
+    g.strokeStyle = '#ff6b6b'; g.beginPath(); g.moveTo(0, y(33.3)); g.lineTo(W, y(33.3)); g.stroke();
+    g.setLineDash([]);
+    g.fillStyle = '#868e96'; g.font = '16px sans-serif'; g.fillText('16.7', 3, y(16.7) - 2); g.fillText('33', 3, y(33.3) - 2); g.fillText('3 s', W - 30, 14);
+    for (var i = 0; i < recent.length; i++) {
+      var gap = recent[i][1]; if (gap <= 0) continue;
+      var x = W - (now - recent[i][0]) / 3000 * W;
+      g.fillStyle = gap <= 18.5 ? '#51cf66' : gap <= 34 ? '#ffd43b' : '#ff6b6b';
+      g.fillRect(x - 1.5, y(gap), 3, H - y(gap));
+    }
+  }
+  function readout() {
+    var now = Date.now(), n = 0, i;
+    for (i = 0; i < recent.length; i++) if (now - recent[i][0] <= 1000 && recent[i][1] > 0) n++;
+    ui.fps.textContent = 'FPS ' + n;
+    var c = currentC();
+    ui.clock.textContent = 'c = ' + c.toFixed(2) + ' s' + (S.paused ? ' (dừng)' : '');
+    if (!ui.scrubDown && !seeking) ui.scrub.value = String(Math.max(0, Math.min(ATK_END, c)));
+    var a = lastAtk, txt = 'Đòn #' + (a ? a.id : '-') + ' (' + (a ? '' : 'chưa xong') + (a && a.id === 1 ? 'đòn đầu: máy còn nóng' : '') + ')';
+    if (a) {
+      var wc = a.worst > 34 ? 'bad' : a.worst > 20 ? '' : 'ok';
+      ui.last.innerHTML = 'Đòn #' + a.id + (a.id === 1 ? ' (đòn đầu, bộ nhớ đệm còn lạnh)' : '') + ': <b>' + a.fps.toFixed(1) + ' FPS</b> | khung tệ nhất <b class="' + wc + '">' + a.worst.toFixed(1) + ' ms</b> tại c=' + a.worstC.toFixed(2) +
+        ' | lúc chém (c ' + CHOP0.toFixed(2) + '-' + CHOP1.toFixed(2) + ') tệ nhất <b>' + a.chopWorst.toFixed(1) + ' ms</b> | >20 ms: ' + a.over20 + ' | >33 ms: ' + a.over33;
+    } else ui.last.textContent = txt;
+    ui.msg.textContent = errs.length ? ' Lỗi: ' + errs[errs.length - 1] : '';
+    if (seeking && G.clock >= GM.holdAt - 0.001) endSeek();
+    if (!S.paused && S.loop && !seeking && GM.atkT0 >= 0 && nAtk > 0 && c >= ATK_END + 0.8) replay(false);
+    drawGraph();
+  }
+
+  /* ---- 4. once game.js is up ---- */
+  function start() {
+    GM = window.__game;
+    if (!GM) { errs.push('game.js không khởi động'); bar.textContent = 'Không khởi động được game: ' + errs.join(' | '); return; }
+    G = GM.G;
+    if (typeof PerfTier !== 'undefined' && PerfTier.HIT_WIN > 0) { ATK_END = PerfTier.HIT_WIN + 0.3; CHOP0 = PerfTier.COMBO_LUNGE; CHOP1 = PerfTier.COMBO_LUNGE + 0.5; }   // (the timeline lives in js/perftier.js)
+    window.__pv = { S: S, emo: emoNow, warm: emoWarmAll, map: function () { return emoMap; }, replay: replay, pause: pause, seek: seek, step: step, last: function () { return lastAtk; }, recent: function () { return recent.slice(); }, cur: function () { return currentC(); } };
+    buildBar();
+    if (GM.post && q0.get('emo') !== 'off') { GM.post({ type: 'emoteCfg', on: true, mb: 24 }); emoWarmAll(); }   // the preview switches the bubbles on (the game keeps them off) and builds them now, as idle work
+    GM.setSpeed(S.speed);
+    setInterval(readout, 60);
+    // wait for the first presented frames, let the worker warm its caches a moment, then play the first attack (and loop)
+    var t0 = Date.now();
+    (function waitReady() {
+      var b = G.battle;
+      if (b && b.phase === 'ask' && recent.length >= 20 && Date.now() - t0 > 2500) { replay(false); return; }
+      if (Date.now() - t0 > 20000 && b) { replay(false); return; }
+      setTimeout(waitReady, 150);
+    })();
+  }
+})();
+</script>
+</body>
+</html>
