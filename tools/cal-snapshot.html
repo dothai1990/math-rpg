@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>CAL_BAKED snapshot</title></head>
+<body>
+<!-- Browser half of the CAL_BAKED refresh (SPEC §0a). The browser's Math.pow/exp/log can differ from Node's in the last bit, and tests.html compares
+     CAL_BAKED with a fresh recalibration IN THE BROWSER, so the table must be computed here, not in Node:
+       msedge --headless=new --timeout=20000 --dump-dom file:///D:/Users/thaidv/math-rpg/tools/cal-snapshot.html > snap.txt
+       node tools/bake-cal.js snap.txt
+     The page prints one line "CALSNAP {...}" (also on the console). -->
+<pre id="out">running...</pre>
+<script src="../js/math.js"></script>
+<script>
+  var s = 'CALSNAP ' + JSON.stringify(MathGen.recalibrate());
+  document.getElementById('out').textContent = s;
+  console.log(s);
+</script>
+</body></html>

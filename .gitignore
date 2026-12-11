@@ -1,4 +1,4 @@
-# Bản build APK, sinh lại bằng script trong android/
+# Bản build APK, sinh lại bằng script trong android/. Chỉ bản mới nhất được đưa lên GitHub bằng: git add -f dist/<bản mới>.apk
 dist/
 android/build/
 *.apk

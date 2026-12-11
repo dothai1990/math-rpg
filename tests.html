@@ -16,6 +16,7 @@
 <div id="summaryTop" class="SUMMARY">running...</div>
 <div id="cols"><div id="out"></div><div id="out2"></div></div>
 <script src="js/math.js"></script>
+<script src="tools/difficulty-lib.js"></script>
 <script src="js/balance.js"></script>
 <script src="js/overworld.js"></script>
 <script src="js/perftier.js"></script>
@@ -1009,9 +1010,11 @@
     // --- bosses: "toán nâng cao"
     for (g = 1; g <= 5; g++) {
       [0, 1].forEach(function (sem) {
-        var dB = sem ? 1 : 3 / 7, rm = Balance.rng(69000 + 10 * g + sem), mob = [], bo = [], advN = 0, mobAdv = 0, badB = [], rc = [], j, q, kindsSeen = {};
+        var dB = sem ? 1 : 3 / 7, rm = Balance.rng(69000 + 10 * g + sem), mob = [], bo = [], advN = 0, mobAdv = 0, badB = [], rc = [], rcm = [], j, q, kindsSeen = {};
         for (j = 0; j < 600; j++) {
-          q = MathGen.generate(g, dB, { rng: rm }); mob.push(q.score); if (isAdv(q.kind)) { mobAdv++; }
+          // v5: mobs drawn as the game does, with a battle's recent list (without it the per-kind cap is off and one hard template fills the top quantiles)
+          q = MathGen.generate(g, dB, { rng: rm, recent: rcm }); mob.push(q.score); if (isAdv(q.kind)) { mobAdv++; }
+          rcm.push({ text: q.text, kind: q.kind }); if (rcm.length > 12) { rcm.shift(); }
         }
         for (j = 0; j < 600; j++) {
           q = MathGen.generate(g, dB, { rng: rm, boss: true, recent: rc });
@@ -1021,11 +1024,13 @@
           why = validate(g, q); if (why && badB.length < 3) { badB.push(why); }
         }
         mob.sort(function (x, y) { return x - y; });
-        var med = mob[Math.floor(mob.length / 2)], q85 = mob[Math.floor(mob.length * 0.85)], mMob = mean(mob), mBoss = mean(bo), below = bo.filter(function (x) { return x < med; }).length;
-        var weak = bo.filter(function (x) { return x < q85 - 0.3; }).length / bo.length;
+        // v5 (SPEC §0a): bosses are harder than their stage's mobs but at most 2 stage steps (difficulty ramp test), so the bar is the mob 75th percentile
+        // (was: mean >= mob P90 - 0.1, mean > mob mean + 0.5, 90% >= P85 - 0.3, which put bosses 2-4 stage steps above their mobs)
+        var med = mob[Math.floor(mob.length / 2)], q75 = mob[Math.floor(mob.length * 0.75)], mMob = mean(mob), mBoss = mean(bo), below = bo.filter(function (x) { return x < med; }).length;
+        var weak = bo.filter(function (x) { return x < q75 - 0.3; }).length / bo.length;
         log('TABLE', 'BOSS G' + g + ' ' + (sem ? 'HK2 (k7)' : 'HK1 (k3)') + ': mean mob ' + f2(mMob) + ' median ' + f2(med) + ' | mean boss ' + f2(mBoss) + ' | nâng cao ' + pct(advN / 600));
         ok(below === 0, 'G' + g + (sem ? ' HK2' : ' HK1') + ' boss: every boss question scores >= the median bàn4 mob score (' + below + ' below ' + f2(med) + ')');
-        ok(mBoss > mMob + 0.5 && mBoss >= mob[Math.floor(mob.length * 0.9)] - 0.1 && weak < 0.1, 'G' + g + (sem ? ' HK2' : ' HK1') + ' boss: mean score ' + f2(mBoss) + ' > bàn4 mob mean ' + f2(mMob) + ' + 0.5, and >= 90% of bosses reach the mob 85th percentile ' + f2(q85));
+        ok(mBoss > mMob + 0.3 && mBoss >= q75 && weak < 0.1, 'G' + g + (sem ? ' HK2' : ' HK1') + ' boss: mean score ' + f2(mBoss) + ' > bàn4 mob mean ' + f2(mMob) + ' + 0.3 and >= the mob 75th percentile ' + f2(q75) + ', and >= 90% of bosses reach it - 0.3 (' + Math.round(weak * 100) + '% below)');
         ok(advN / 600 >= 0.7 && mobAdv === 0, 'G' + g + (sem ? ' HK2' : ' HK1') + ' boss: >= 70% "nâng cao" templates (' + pct(advN / 600) + '), never used for mobs (' + mobAdv + ')');
         ok(badB.length === 0, 'G' + g + (sem ? ' HK2' : ' HK1') + ' boss questions are valid (independent checkers)', badB.join(' | '));
       });
@@ -1457,6 +1462,25 @@
        customExpected({ text: 'Dãy 96; 48; ?; 12; 6', answer: 24 }) === 24 && customExpected({ text: '3 chữ số có tổng 20. Số bé nhất = ?', answer: 299 }) === 299 &&
        customExpected({ text: 'Số 5 chữ số bé nhất, hàng nghìn là 3', answer: 13000 }) === 13000, 'v4 checkers self-test (middle-hole sequences, brute-force digit puzzles)');
   }
+  // v5 smooth difficulty ramp (SPEC §0 "USER CHANGE (v5)"): the same measurement + acceptance bar as tools/difficulty-measure.js, with fewer samples.
+  // Score (MathGen's own): inside every grade the stage means strictly rise, no step > 1.6x the median step, p90 never falls, bosses sit above their
+  // stage's mobs by at most 2 median steps, and each grade starts between the previous grade's stage 5 and its last stage + 1 step.
+  // Effort (independent text-only proxy): printed as INFO, not asserted. Decision 2026-12-10 (main session): the proxy only counts digits/carries/terms
+  // in the question text, so it rates new HK2 concepts (tables, rounding, x10, decimal shifts) below long HK1 chains and is nearly flat in G4
+  // (median step 0.01); it cannot judge conceptual difficulty. The score bar above stays a hard assert.
+  function rampTests() {
+    if (!window.DiffLib) { ok(false, 'difficulty ramp: tools/difficulty-lib.js is loaded'); return; }
+    var n = 150, R = DiffLib.measure(MathGen, Balance, n, null), ev = DiffLib.evaluate(R), g, k, row;
+    ev.bar.forEach(function (b) {
+      if (/effort/i.test(b.name)) { log('INFO', 'difficulty ramp (proxy, not asserted): ' + b.name + ' -> ' + (b.ok ? 'ok' : 'miss') + ' (' + b.detail + ')'); }
+      else { ok(b.ok, 'difficulty ramp: ' + b.name + ' (' + b.detail + ')', b.detail); }
+    });
+    for (g = 1; g <= 5; g++) {
+      row = []; for (k = 0; k < 8; k++) { row.push(R[g][k].mob.score.toFixed(2) + '/' + R[g][k].mob.eff.toFixed(1)); }
+      log('TABLE', 'ramp G' + g + ' mean score/effort per stage 0..7: ' + row.join('  '));
+    }
+  }
+
   function seenMemoryTests() {
     var tot = 0, rep = 0, worst = 0, worstS = 0;
     BOSS_FIGHTS.forEach(function (s) {
@@ -1565,6 +1589,7 @@
     round4Tests();
     bossVarietyTests();
     seenMemoryTests();
+    rampTests();
 
     // --- diversity: >=70% distinct texts per 100 samples (game-like usage: recent window of 10)
     var worst = 1, worstWhere = '', g1d0 = 1;
